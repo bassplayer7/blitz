@@ -8,7 +8,7 @@ const ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-
 const step=(a,b,x)=>ss((x-a)/(b-a)),trail=z=>Math.sin(z*.021)*15+Math.sin(z*.047)*5,tread=z=>trail(z)+Math.sin(z*.13)*.9; // the valley floor, and the hiking trail along it
 const road=(x,z)=>{const u=Math.max(51-z,0);return Math.hypot(x-trail(Math.min(z,51))-9-.02*u*u,Math.max(z-51,0))/Math.hypot(1,.04*u)}; // how far from the middle of the road
 const hill=(x,z)=>{const d=Math.abs(x-trail(z)),r=1-Math.abs(2*ns(x*.021+50,z*.021+50)-1),r2=1-Math.abs(2*ns(x*.052+90,z*.052+90)-1),m=step(4,66,d)*(.5+.5*step(70,150,z));
-const y=m*(r*r*22+r2*8)+ns(x*.3+20,z*.3+20)*(.5+2.8*m)+step(5,14,d)*2;return .35+(y-.35)*step(1,2.7,Math.hypot((x-tread(z)-6.6)/7,(z-51)/3.4))*step(2.4,13,road(x,z))};
+const y=m*(r*r*22+r2*8)+ns(x*.3+20,z*.3+20)*(.5+2.8*m)+step(5,14,d)*2;return .35+(y-.35)*step(1,2.7,Math.hypot((x-tread(z)-6.6)/7,(z-51)/4.6))*step(2.4,13,road(x,z))};
 const C=2.6,seen=new Map(),corner=(i,j)=>{const k=i*100003+j;let p=seen.get(k);if(!p){if(seen.size>6000)seen.clear();const x=(i+(h1(i+500,j+500)-.5)*.8)*C,z=(j+(h1(i+901,j+901)-.5)*.8)*C;seen.set(k,p=[x,hill(x,z),z])}return p};
 const on=(p,a,b,c)=>{const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]),u=((b[2]-c[2])*(p[0]-c[0])+(c[0]-b[0])*(p[1]-c[2]))/d,v=((c[2]-a[2])*(p[0]-c[0])+(a[0]-c[0])*(p[1]-c[2]))/d;return u>-1e-6&&v>-1e-6&&u+v<1.000001?u*a[1]+v*b[1]+(1-u-v)*c[1]:null};
 export function ground(x,z){const I=Math.floor(x/C),J=Math.floor(z/C),p=[x,z];
@@ -96,6 +96,7 @@ t.body(D,.6,[-1.9,.5],[-1.9,.66],[1.9,.66],[1.9,.5]).body(P,.8,[-1.95,.62],[-1.9
 for(let i=-3;i<4;i++)t.box(D,i*.105-.032,i*.105+.032,.76,1.06,1.99,2.015);
 for(const m of[-1,1])t.disc('#f6f2dc',.12,1.98,2.03,(a,b,e)=>[m*.5+a,.97+b,e],8);
 return t.disc('#15181a',.41,-1.96,-2.2,(a,b,e)=>[a,1.08+b,e],12).disc('#4a5358',.2,-2.2,-2.22,(a,b,e)=>[a,1.08+b,e],6).wheels(.43,.98,.28,'#4a5358',1.32,-1.2).s.v})();
+MESH.log=truck().box('#6b4a2f',-.95,.95,.02,.26,-.13,.13).s.v;
 MESH.sign=truck().box('#6b4a2f',.62,.74,0,1.75,-.06,.06,true).box('#7d5836',-.95,.95,1.05,1.62,.03,.12).box('#e9dcb8',-.8,.8,1.42,1.5,.121,.13).box('#e9dcb8',-.8,.35,1.24,1.31,.121,.13).box('#8d2f22',-1.1,1.1,1.7,1.78,-.16,.2).s.v;
 
 // ---- who lives where. Small groups, well apart, each following one long route beside the trail
@@ -130,7 +131,7 @@ PARTY[0].forEach((who,i)=>{const dog=who==='dog',q=u-i*.12,turn=ss((q-50.5)/1.6)
 add(k,{x,y:ground(x,z),z,h,size:dog?1:.97+.07*(i&1),phase:pace((out.f+back.f)*up,k,1)+i*1.3,go,dip:0,look:go?Math.sin(t*.35+i*2)*.25:Math.sin(t*.7+i)*.7,tint:dog?null:rgb(who)})})}
 
 export function cast(t,cam,night,add){
-if(cam<HEAD+40){const u=mod(t,ROUND);lot||=[put('runner',tread(51)+4.6,51.6,-2.25),put('jeep',tread(51)+9,51.9,-2.4),put('sign',tread(54)-1.9,54,Math.PI+.25)];for(const{mesh,...w}of lot)add(mesh,w);walkers(u,t,add)}
+if(cam<HEAD+40){const u=mod(t,ROUND);lot||=[...[['runner',4.5,52.2],['jeep',7.7,53]].flatMap(([m,x,z])=>[put(m,tread(51)+x,z,2.9),put('log',tread(51)+x-Math.sin(2.9)*2.75,z-Math.cos(2.9)*2.75,2.9)]),put('sign',tread(54)-1.9,54,Math.PI+.25)];for(const{mesh,...w}of lot)add(mesh,w);walkers(u,t,add)}
 if(cam<82)bear(t,add);
 // animals
 const m0=Math.floor((cam-FIRST-14)/GAP);for(let m=m0;m<m0+3;m++){const G=home(m);G.who.forEach((g,i)=>{ // the second one follows the first, a moment behind

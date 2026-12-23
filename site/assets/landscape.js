@@ -17,13 +17,13 @@ float path(float z){return sin(z*.021)*15.+sin(z*.047)*5.;}
 float road(vec2 q){float u=max(51.-q.y,0.);return length(vec2(q.x-path(min(q.y,51.))-9.-.02*u*u,max(q.y-51.,0.)))/length(vec2(1.,.04*u));} // how far from the middle of the road out of the parking lot. Must match road() in wildlife.js
 float hill(vec2 q){float d=abs(q.x-path(q.y)),r=1.-abs(2.*ns(q*.021+50.)-1.),r2=1.-abs(2.*ns(q*.052+90.)-1.);
 float m=smoothstep(4.,66.,d)*mix(.5,1.,smoothstep(70.,150.,q.y));
-return mix(.35,m*(r*r*22.+r2*8.)+ns(q*.3+20.)*(.5+2.8*m)+smoothstep(5.,14.,d)*2.,smoothstep(1.,2.7,length(vec2(q.x-path(q.y)-sin(q.y*.13)*.9-6.6,q.y-51.)/vec2(7.,3.4)))*smoothstep(2.4,13.,road(q)));} // level where the trucks park and drive
+return mix(.35,m*(r*r*22.+r2*8.)+ns(q*.3+20.)*(.5+2.8*m)+smoothstep(5.,14.,d)*2.,smoothstep(1.,2.7,length(vec2(q.x-path(q.y)-sin(q.y*.13)*.9-6.6,q.y-51.)/vec2(7.,4.6)))*smoothstep(2.4,13.,road(q)));} // level where the trucks park and drive
 void main(){
 if(tree<.5){const float C=2.6;vec2 g=a.xz+2.*floor(cam.xz/C/2.);vec2 q=(g+(vec2(h1(g+500.),h1(g+901.))-.5)*.8)*C;P=vec3(q.x,hill(q),q.y);tip=0.;}
 else{const float C=2.9;vec2 g=vec2(gl_InstanceID%76-38,gl_InstanceID/76)+floor(cam.xz/C);vec2 q=(g+(vec2(h1(g+71.),h1(g+233.))-.5)*.95)*C;
 float d=abs(q.x-path(q.y)),y=hill(q),k=h1(g+17.);
 float on=step(.40,ns(q*.045+7.)+k*.22-smoothstep(13.,24.,y)*.6)*step(8.5+k*5.,d)*step(.22,k);
-vec2 e=vec2(q.x-path(q.y),q.y);on*=step(1.,length((e-vec2(6.,51.))/vec2(6.5,6.)))*step(1.,length((e-vec2(19.,72.))/vec2(6.,13.)))*step(4.2,road(q));
+vec2 e=vec2(q.x-path(q.y),q.y);on*=step(1.,length((e-vec2(6.6,51.5))/vec2(8.,7.5)))*step(1.,length((e-vec2(19.,72.))/vec2(6.,13.)))*step(4.2,road(q));
 float sz=(1.7+2.6*h1(g+5.))*on,t=k*6.28;vec2 w=mat2(cos(t),sin(t),-sin(t),cos(t))*a.xz;
 P=vec3(q.x,y-.5,q.y)+vec3(w.x,a.y,w.y)*sz*vec3(.9,1.15,.9);tip=a.y;}
 vec3 v=R*(P-cam);
@@ -46,7 +46,7 @@ vec3 amb=mix(hor,top,.5);
 vec3 c=vec3(.006,.008,.009)+sunC*(df*.035+sp*.62*(1.-.75*up));
 c+=up*(1.-tree)*vec3(.105,.165,.085)*(amb*.55+sunC*df*1.25);
 if(tree<.5){float w=.6+.09*sin(P.z*.83)+.05*sin(P.z*2.1+1.),x=abs(P.x-tread(P.z)),s=fwidth(x)+.05,dirt=1.-smoothstep(w-s,w+s,x);
-vec2 g=vec2(P.x-tread(P.z)-6.6,P.z-51.);float lot=length(g/vec2(7.,3.4))+.04*sin(atan(g.y,g.x)*5.),e=fwidth(lot)+.02;dirt=max(dirt,1.-smoothstep(1.-e,1.+e,lot));
+vec2 g=vec2(P.x-tread(P.z)-6.6,P.z-51.);float lot=length(g/vec2(7.,4.6))+.04*sin(atan(g.y,g.x)*5.),e=fwidth(lot)+.02;dirt=max(dirt,1.-smoothstep(1.-e,1.+e,lot));
 float rd=road(P.xz),rs=fwidth(rd)+.06,rw=1.75+.1*sin(P.z*.9)+.06*sin(P.z*2.3),rut=(1.-smoothstep(.16,.34+rs,abs(rd-.8)))*smoothstep(.95,1.15,lot);dirt=max(dirt,1.-smoothstep(rw-rs,rw+rs,rd));
 c=mix(c,vec3(.31,.245,.175)*(amb*.62+sunC*(df*.95+.12)),dirt*.92)*(1.-.22*rut);}
 if(tree>.5)c=vec3(.055,.105,.075)*(amb*(.35+.45*tip)+sunC*(.15+df*1.3)*(.5+.5*tip));
