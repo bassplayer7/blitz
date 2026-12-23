@@ -16,7 +16,10 @@ export function firestoreStore(db){
       throw new Error('Too many posts share this title');
     },
     async update(id,changes){try{await col.doc(id).update(patch(changes))}catch(e){if(e.code===5)throw new NotFound(id);throw e}return out(await col.doc(id).get())},
-    async all(limit=50){return(await ordered(col).limit(limit).get()).docs.map(out)},
+    async all(limit=50,skip=0){return(await ordered(col).offset(skip).limit(limit).get()).docs.map(out)},
+    async get(id){const d=await col.doc(id).get();return d.exists?out(d):null},
+    // every live post without its text, newest first
+    async titles(){return(await ordered(col.where('live','==',true)).select('title','date','updatedAt').get()).docs.map(out)},
     async live(page,size){const d=(await ordered(col.where('live','==',true)).offset((page-1)*size).limit(size+1).get()).docs.map(out);return{posts:d.slice(0,size),more:d.length>size}},
   };
 }
@@ -26,7 +29,9 @@ export function memoryStore(seed=[]){
   const api={
     async create(input){const latest=[...m.values()].at(-1),post=build(input,latest),base=slugify(input.title);let id=base,k=1;while(m.has(id))id=`${base}-${++k}`;m.set(id,{...post,n:n++});return{id,...post}},
     async update(id,c){if(!m.has(id))throw new NotFound(id);m.set(id,{...m.get(id),...patch(c)});const{n:_,...p}=m.get(id);return{id,...p}},
-    async all(limit=50){return sort().slice(0,limit)},
+    async all(limit=50,skip=0){return sort().slice(skip,skip+limit)},
+    async get(id){return sort().find(p=>p.id===id)||null},
+    async titles(){return sort().filter(p=>p.live).map(({id,title,date,updatedAt})=>({id,title,date,updatedAt}))},
     async live(page,size){const a=sort().filter(p=>p.live),s=(page-1)*size;return{posts:a.slice(s,s+size),more:a.length>s+size}},
   };
   api.ready=(async()=>{for(const p of seed)await api.create(p)})();

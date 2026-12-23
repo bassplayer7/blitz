@@ -14,7 +14,7 @@ Short posts about AI, a card game score tracker (`/score/`) and a weight lifting
 ```
 cd functions
 npm install
-npm run dev     # http://127.0.0.1:8080, with sample posts held in memory
+npm run dev     # http://127.0.0.1:8080, with sample posts held in memory. MANY=40 adds 40 more
 npm test
 ```
 
@@ -34,7 +34,16 @@ In Claude, add a custom connector with the address `https://jessemaxwell.com/mcp
 
 To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then add the connector again.
 
+## Addresses
+
+- `/` shows the newest 8 posts, and `/page/2` onward shows older ones.
+- `/posts` lists every post by year. `/posts/<id>` is one post's lasting address, for sharing and search.
+- `/sitemap.xml` is made from the posts.
+
 ## Things to keep
+
+- Motion goes through `site/assets/motion.js`. With Reduce Motion on, or after someone uses the pause button, nothing moves by itself.
+- `hill`, `path` and `tread` are written twice, in the shader (`landscape.js`) and in `wildlife.js`. Change both, or feet leave the ground.
 
 - The apps save to `localStorage` under `blitz` and `lift`. People have games saved there, so keep the names and format.
 - `site/sw.js` has to stay at that address. It replaces the old site's offline worker for returning visitors.

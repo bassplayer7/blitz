@@ -58,7 +58,7 @@ p.open=p.open&&p.allScores.length>0;q('.tot').setAttribute('aria-expanded',!!p.o
 $('left').textContent=Math.max(0,G.score-t);$('lead').textContent=l.length>1?'Tied!':l[0]?.name||'';$('leadbox').hidden=!l.length;$('round').textContent=G.rounds.length+1;
 $('fin').hidden=!(any()&&t>=G.score);$('undo').disabled=!G.undo.length;$('zero').disabled=!any();if(document.activeElement!==$('goal'))$('goal').value=G.score;
 flags();view();save()}
-const view=()=>{const f=cl((any()?top():0)/G.score);SC.look([0,1,2,3,4],f**1.7);SC.go(f*130+scrollY/innerHeight*(matchMedia('(prefers-reduced-motion: reduce)').matches?6:20))};
+const view=()=>{const f=cl((any()?top():0)/G.score);SC.look([0,1,2,3,4],f**1.7);SC.go(f*80+scrollY/innerHeight*10)};
 let cw=0;const at=t=>{const W=cw,H=$('climb').clientHeight,x=22+t*(W*.86-22);return[x,H-20-(H-88)*(t**1.35)+Math.sin(t*15)*4]};
 function hill(){const b=$('climb'),W=cw=b.clientWidth,H=b.clientHeight;if(!W)return;const k=[];for(let i=0;i<=10;i++)k.push(at(i/10));const e=[W+30,H*.66];k.push([W*.93,H*.5],e);k.unshift([-20,H-12]);
 let s='';for(let i=0;i<k.length-1;i++){const[a,c]=[k[i],k[i+1]],m=[(a[0]+c[0])/2+(i%2?9:-9),H+30];[[a,c,m],[a,[a[0],H+30],m],[c,[c[0],H+30],m]].forEach((g,j)=>{s+=`<polygon points="${g.map(v=>v.map(n=>n.toFixed(1)).join()).join(' ')}" fill="${['#5d8a72','#4d7263','#3f6355'][(i+j)%3]}" stroke="#4d7263" stroke-width=".6"/>`})}
@@ -80,5 +80,5 @@ $('add').onclick=()=>{const p=mk();G.players.push(p);sync();nodes.get(p.id).quer
 $('zero').onclick=()=>ask('Clear all scores and keep the players?','Clear scores',clearScores);
 $('new').onclick=()=>ask('Clear this game, including the players, and start over?','Reset game',()=>{const s=G.score;G=blank();G.score=s;G.players.push(mk());for(const n of nodes.values())n.remove();nodes.clear();sync();document.querySelector('.ed input').focus()});
 $('goal').onfocus=e=>e.target.select();$('goal').onchange=e=>{G.score=Math.max(1,parseInt(e.target.value)||75);e.target.value=G.score;sync()};$('goal').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-addEventListener('scroll',view,{passive:true});load();sync();new ResizeObserver(hill).observe($('climb'));
+const bare=document.querySelectorAll('h1,dl>div');SC.text(()=>bare);addEventListener('scroll',view,{passive:true});load();sync();new ResizeObserver(hill).observe($('climb'));
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

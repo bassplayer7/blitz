@@ -10,8 +10,10 @@ import samples from'./sample-posts.js';
 const root=fileURLToPath(new URL('../site/',import.meta.url)),conf=JSON.parse(await readFile(new URL('../firebase.json',import.meta.url))).hosting;
 const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
 const glob=s=>new RegExp('^'+s.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'\u0001').replace(/\*/g,'[^/]*').replace(/\u0001/g,'.*')+'$');
+// MANY=40 adds that many older posts, to see the site with a long history
+const many=n=>Array.from({length:n},(_,i)=>({...samples[i%samples.length],title:`${samples[i%samples.length].title}, part ${i+1}`,date:new Date(Date.UTC(2026,8,1)-(n-i)*12*864e5).toISOString().slice(0,10)}));
 export const DEV_KEY='local-development-key-not-a-secret-0000';
-export async function start(port=0,{store=memoryStore(process.env.EMPTY?[]:samples),key=DEV_KEY}={}){
+export async function start(port=0,{store=memoryStore(process.env.EMPTY?[]:[...many(+process.env.MANY||0),...samples]),key=DEV_KEY}={}){
   await store.ready;const handle=app({store,key:()=>key});
   const srv=createServer(async(req,res)=>{try{
     const url=new URL(req.url,'http://x'),path=decodeURIComponent(url.pathname);
@@ -23,7 +25,7 @@ export async function start(port=0,{store=memoryStore(process.env.EMPTY?[]:sampl
     if(!conf.rewrites.some(r=>glob(r.source).test(path))){res.writeHead(404,{'Content-Type':TYPE['.html']});return res.end(await readFile(join(root,'404.html')))}
     // the small part of Express that Cloud Functions provides
     const chunks=[];for await(const c of req)chunks.push(c);const raw=Buffer.concat(chunks).toString();try{req.body=raw?JSON.parse(raw):undefined}catch{res.writeHead(400);return res.end()}
-    Object.assign(req,{path});Object.assign(res,{status(c){res.statusCode=c;return res},set(k,v){res.setHeader(k,v);return res},type(t){res.setHeader('Content-Type',t==='html'?TYPE['.html']:'text/plain; charset=utf-8');return res},send(b){res.end(b);return res},json(o){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(o));return res}});
+    Object.assign(req,{path});Object.assign(res,{status(c){res.statusCode=c;return res},set(k,v){res.setHeader(k,v);return res},type(t){res.setHeader('Content-Type',t==='html'?TYPE['.html']:t.includes('/')?t:'text/plain; charset=utf-8');return res},send(b){res.end(b);return res},json(o){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(o));return res}});
     await handle(req,res);
   }catch(e){console.error(e);if(!res.headersSent)res.writeHead(500);res.end()}});
   await new Promise(r=>srv.listen(port,'127.0.0.1',r));return srv;

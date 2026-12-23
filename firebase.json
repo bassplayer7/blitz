@@ -21,6 +21,27 @@
         }
       },
       {
+        "source": "/posts",
+        "run": {
+          "serviceId": "site",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/posts/*",
+        "run": {
+          "serviceId": "site",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/sitemap.xml",
+        "run": {
+          "serviceId": "site",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/mcp",
         "run": {
           "serviceId": "site",

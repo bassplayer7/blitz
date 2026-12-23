@@ -9,6 +9,7 @@ export function storeTests(name,make){
     assert.deepEqual((await s.live(1,2)).posts.map(p=>p.id),[b.id,c.id]);assert.equal((await s.live(1,2)).more,true);assert.deepEqual((await s.live(2,2)).posts.map(p=>p.id),[a.id]);assert.equal((await s.live(2,2)).more,false);
     const u=await s.update(b.id,{live:false,title:undefined});assert.equal(u.title,b.title);assert.equal(u.live,false);assert.deepEqual((await s.live(1,9)).posts.map(p=>p.id),[c.id,a.id]);assert.equal((await s.all()).length,3);
     await assert.rejects(s.update('missing',{title:'x'}),NotFound);
+    assert.deepEqual((await s.titles()).map(p=>[p.id,p.body]),[[c.id,undefined],[a.id,undefined]]);assert.equal((await s.get(a.id)).body,'one');assert.equal(await s.get('missing'),null);assert.deepEqual((await s.all(1,1)).map(p=>p.id),[c.id]);
     const d=await s.create({title:'Now',body:'x'});assert.equal(d.date,today());assert.equal(d.live,true)});
 }
 test('today follows Kansas City time',()=>assert.equal(today(new Date('2026-12-24T03:00:00Z')),'2026-12-23'));

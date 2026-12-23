@@ -16,7 +16,7 @@ const t=$('trees'),n=Math.min(rounds.length,15);while(t.children.length>n)t.last
 const past=rounds.slice(1).slice(-4).map(r=>limit-r.dur+'s');$('past').textContent=past.length?'Last breaks: '+past.join(', '):'';
 $('set').hidden=on;$('act').hidden=!on;$('go').textContent=paused?'Resume break':'Start break';$('pause').textContent=paused?'Resume':'Pause';
 if(document.activeElement!==$('len'))$('len').value=limit;
-SC.fire=over&&!paused;SC.speed=running?3.2:0;SC.look([4,3,0],on?1-Math.max(0,left)/limit:1);SC.kick()}
+SC.fire=over&&!paused;SC.speed=running?1.8:0;SC.look([4,3,0],on?1-Math.max(0,left)/limit:1);SC.kick()}
 function tick(){const l=Math.ceil((end-Date.now())/1000);if(l!==left){left=l;if(left%5===0)save();show()}}
 function run(at){clearInterval(iv);end=at||Date.now()+left*1000;running=true;paused=false;iv=setInterval(tick,200);awake(true)}
 function start(){if(document.activeElement===$('len')){$('len').blur();return}
@@ -28,5 +28,5 @@ $('tap').onclick=start;$('go').onclick=start;$('pause').onclick=hold;$('clear').
 $('less').onclick=()=>setLen(limit-15);$('more').onclick=()=>setLen(limit+15);$('len').onfocus=e=>e.target.select();$('len').onblur=e=>setLen(e.target.value);$('len').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();start()}});
 addEventListener('pagehide',()=>{if(rounds.length)save()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){tick();awake(true)}});
-if(back)run(back);show();
+const bare=['say','rounds','past','num'].map($);SC.text(()=>bare);if(back)run(back);show();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
