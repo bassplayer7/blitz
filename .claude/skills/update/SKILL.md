@@ -1,6 +1,6 @@
 ---
 name: update
-description: Change jessemaxwell.com - its design, scenery, animals, pages, apps, post format or dependencies - and see the change on this computer. Use when Jesse asks to add, fix, move, restyle or tone down anything on the site, or sends a screenshot of something that looks off. Not for writing a blog post, which goes through the site's MCP tools.
+description: Change jessemaxwell.com - its design, scenery, animals, pages, apps, post format or dependencies - and see the change on this computer. Use when Jesse asks to add, fix, move, restyle or tone down anything on the site, or sends a screenshot of something that looks off. Not for writing a blog post or changing the writing guide or the about text, which all go through the site's MCP tools.
 ---
 
 # Change the site

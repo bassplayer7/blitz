@@ -1,6 +1,7 @@
 // The pages that show posts: home, older posts, one post, and the list of them all.
 import{icon,sprite}from'./icons.js';
-import{render,readTime,summary,esc}from'./markup.js';
+import{render,readTime,summary,esc,inline}from'./markup.js';
+import{DEFAULT_ABOUT}from'./texts.js';
 export const PAGE_SIZE=8;
 const SITE='https://jessemaxwell.com',ABOUT='Jesse Maxwell writes short posts about building and using AI at work.';
 const FONTS='https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap';
@@ -75,10 +76,13 @@ ${main}
 </body>
 </html>`}
 
-export function homePage({posts=[],more=false,page:n=1,failed=false}={}){
+// a saved text that no longer renders must not take the page down
+const bio=t=>{try{return inline(t||DEFAULT_ABOUT)}catch(e){console.error('the about text did not render',e);return inline(DEFAULT_ABOUT)}};
+
+export function homePage({posts=[],more=false,page:n=1,failed=false,me}={}){
   const list=posts.map((p,i)=>article(p,i)?.html).filter(Boolean).join('\n'),first=n===1;
   const top=first?`<section id="top"><div class="in"><h1><span class="sr">Jesse Maxwell</span><span class="first" aria-hidden="true">${letters('Jesse',0)}</span><span aria-hidden="true">${letters('Maxwell',5)}</span></h1></div>
-<p id="me">I'm VP of Operations at SwiftOtter, an ecommerce agency in the Kansas City area. I started there in 2012 as a front end developer. Now I build AI agents for our software, finance and operations work, and I write here about what I learn. <a href="https://www.linkedin.com/in/jessemaxwelltech">Find me on LinkedIn</a>.</p></section>`
+<p id="me">${bio(me)}</p></section>`
     :`<header class="lead"><h1>Older posts</h1><p>Page ${n}</p></header>`;
   return page({title:first?'Jesse Maxwell: short posts about using AI at work':`Older posts, page ${n} | Jesse Maxwell`,about:first?ABOUT:`Older posts by Jesse Maxwell about building and using AI at work. Page ${n}.`,path:first?'/':`/page/${n}`,home:first,index:!failed,
     data:first&&!failed?{'@graph':[{'@type':'WebSite','@id':SITE+'/#site',name:'Jesse Maxwell',url:SITE+'/',description:ABOUT,inLanguage:'en-US',publisher:{'@id':ME['@id']}},ME]}:null,

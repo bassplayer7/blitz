@@ -73,6 +73,14 @@ export function render(src){
   if(words>MAX_WORDS)fail(`The post is ${words} words. The limit is ${MAX_WORDS}, so cut at least ${words-MAX_WORDS}.`);
   return{html,words};
 }
+export const MAX_ABOUT=80;
+// The text about Jesse at the top of the home page: one paragraph, no blocks
+export function about(src){
+  const t=String(src??'').trim();if(!t)fail('The about text is empty');
+  if(/\n/.test(t))fail('The about text is one paragraph, so take out the line breaks');
+  const n=inline(t).replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;if(n>MAX_ABOUT)fail(`The about text is ${n} words. The limit is ${MAX_ABOUT}, so it does not crowd the top of the page.`);
+  return t;
+}
 // The opening paragraph as plain text, for search results and shared links
 export const summary=(html,max=155)=>{const t=(html.match(/<p>(.*?)<\/p>/s)?.[1]||'').replace(/<[^>]+>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[k]).replace(/\s+/g,' ').trim();return t.length<=max?t:t.slice(0,max).replace(/\s+\S*$/,'').replace(/[,;:.]$/,'')+'…'};
 export const readTime=words=>{const s=words/230*60;return s<57?`${Math.max(5,Math.round(s/5)*5)} sec read`:`${Math.round(s/60)} min read`};

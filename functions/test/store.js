@@ -11,5 +11,6 @@ export function storeTests(name,make){
     await assert.rejects(s.update('missing',{title:'x'}),NotFound);
     assert.deepEqual((await s.titles()).map(p=>[p.id,p.body]),[[c.id,undefined],[a.id,undefined]]);assert.equal((await s.get(a.id)).body,'one');assert.equal(await s.get('missing'),null);assert.deepEqual((await s.all(1,1)).map(p=>p.id),[c.id]);
     const d=await s.create({title:'Now',body:'x'});assert.equal(d.date,today());assert.equal(d.live,true)});
+  test(`${name}: settings keep the version before`,async()=>{const s=await make();assert.equal(await s.text('about'),null);assert.equal(await s.setText('about','one'),null);assert.equal(await s.setText('about','two'),'one');assert.equal(await s.text('about'),'two');assert.equal(await s.text('guide'),null)});
 }
 test('today follows Kansas City time',()=>assert.equal(today(new Date('2026-12-24T03:00:00Z')),'2026-12-23'));

@@ -1,4 +1,4 @@
-// Posts. One Firestore document per post, keyed by its slug. memoryStore is the same thing for tests and local work.
+// Posts, one Firestore document each, keyed by slug. Settings, one document for each piece of text that is not a post. memoryStore is the same thing for tests and local work.
 const slugify=t=>t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')||'post';
 export const today=(now=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
 export class NotFound extends Error{}
@@ -8,7 +8,7 @@ const build=(input,latest)=>{const now=new Date().toISOString();return{title:inp
 const patch=c=>({...Object.fromEntries(['title','body','date','live'].filter(k=>c[k]!==undefined).map(k=>[k,c[k]])),updatedAt:new Date().toISOString()});
 
 export function firestoreStore(db){
-  const col=db.collection('posts'),out=d=>({id:d.id,...d.data()}),ordered=q=>q.orderBy('date','desc').orderBy('createdAt','desc');
+  const col=db.collection('posts'),settings=db.collection('settings'),out=d=>({id:d.id,...d.data()}),ordered=q=>q.orderBy('date','desc').orderBy('createdAt','desc');
   return{
     async create(input){
       const latest=(await col.orderBy('createdAt','desc').limit(1).get()).docs[0]?.data(),post=build(input,latest),base=slugify(input.title);
@@ -18,6 +18,9 @@ export function firestoreStore(db){
     async update(id,changes){try{await col.doc(id).update(patch(changes))}catch(e){if(e.code===5)throw new NotFound(id);throw e}return out(await col.doc(id).get())},
     async all(limit=50,skip=0){return(await ordered(col).offset(skip).limit(limit).get()).docs.map(out)},
     async get(id){const d=await col.doc(id).get();return d.exists?out(d):null},
+    async text(name){return(await settings.doc(name).get()).data()?.text??null},
+    // keeps the version before, so one bad change can be put back
+    async setText(name,text){return db.runTransaction(async t=>{const r=settings.doc(name),previous=(await t.get(r)).data()?.text??null;t.set(r,{text,previous,updatedAt:new Date().toISOString()});return previous})},
     // every live post without its text, newest first
     async titles(){return(await ordered(col.where('live','==',true)).select('title','date','updatedAt').get()).docs.map(out)},
     async live(page,size){const d=(await ordered(col.where('live','==',true)).offset((page-1)*size).limit(size+1).get()).docs.map(out);return{posts:d.slice(0,size),more:d.length>size}},
@@ -25,12 +28,14 @@ export function firestoreStore(db){
 }
 
 export function memoryStore(seed=[]){
-  const m=new Map(),sort=()=>[...m].map(([id,p])=>({id,...p})).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)||b.n-a.n).map(({n,...p})=>p);let n=0;
+  const m=new Map(),texts=new Map(),sort=()=>[...m].map(([id,p])=>({id,...p})).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)||b.n-a.n).map(({n,...p})=>p);let n=0;
   const api={
     async create(input){const latest=[...m.values()].at(-1),post=build(input,latest),base=slugify(input.title);let id=base,k=1;while(m.has(id))id=`${base}-${++k}`;m.set(id,{...post,n:n++});return{id,...post}},
     async update(id,c){if(!m.has(id))throw new NotFound(id);m.set(id,{...m.get(id),...patch(c)});const{n:_,...p}=m.get(id);return{id,...p}},
     async all(limit=50,skip=0){return sort().slice(skip,skip+limit)},
     async get(id){return sort().find(p=>p.id===id)||null},
+    async text(name){return texts.get(name)??null},
+    async setText(name,text){const previous=texts.get(name)??null;texts.set(name,text);return previous},
     async titles(){return sort().filter(p=>p.live).map(({id,title,date,updatedAt})=>({id,title,date,updatedAt}))},
     async live(page,size){const a=sort().filter(p=>p.live),s=(page-1)*size;return{posts:a.slice(s,s+size),more:a.length>s+size}},
   };
