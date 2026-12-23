@@ -1,4 +1,5 @@
 // The faceted mountains and pines behind every page: sky palettes plus one WebGL2 draw function.
+import{wildlife}from'./wildlife.js';
 export const root=document.documentElement,mq=matchMedia('(prefers-reduced-motion: reduce)');
 export const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=x=>(x=cl(x))*x*(3-2*x);
 export const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),css=(c,a=1)=>`rgba(${c.map(v=>Math.round(v*255))},${a})`;
@@ -16,7 +17,7 @@ float hill(vec2 q){float d=abs(q.x-path(q.y)),r=1.-abs(2.*ns(q*.021+50.)-1.),r2=
 float m=smoothstep(4.,66.,d)*mix(.5,1.,smoothstep(70.,150.,q.y));
 return m*(r*r*22.+r2*8.)+ns(q*.3+20.)*(.5+2.8*m)+smoothstep(5.,14.,d)*2.;}
 void main(){
-if(tree<.5){const float C=2.6;vec2 g=a.xz+floor(cam.xz/C);vec2 q=(g+(vec2(h1(g+500.),h1(g+901.))-.5)*.8)*C;P=vec3(q.x,hill(q),q.y);tip=0.;}
+if(tree<.5){const float C=2.6;vec2 g=a.xz+2.*floor(cam.xz/C/2.);vec2 q=(g+(vec2(h1(g+500.),h1(g+901.))-.5)*.8)*C;P=vec3(q.x,hill(q),q.y);tip=0.;}
 else{const float C=2.9;vec2 g=vec2(gl_InstanceID%76-38,gl_InstanceID/76)+floor(cam.xz/C);vec2 q=(g+(vec2(h1(g+71.),h1(g+233.))-.5)*.95)*C;
 float d=abs(q.x-path(q.y)),y=hill(q),k=h1(g+17.);
 float on=step(.40,ns(q*.045+7.)+k*.22-smoothstep(13.,24.,y)*.6)*step(8.5+k*5.,d)*step(.22,k);
@@ -48,10 +49,11 @@ float f=1.-exp(-pow(D*.0078,2.6));
 c=mix(c,hor,f*mix(1.,.9,night));
 o=vec4(c,1.)*smoothstep(214.,190.,D);}`;
 export function landscape(cv,stars){
-const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true}),U={};let count=0,pine,treeV=0,W,H;
-if(gl){const pg=gl.createProgram();
-for(const[t,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pg,s)}
-gl.linkProgram(pg);gl.useProgram(pg);
+const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true}),U={},was={},moon=document.createElement('div');moon.id='moon';moon.ariaHidden='true';moon.innerHTML=`<svg viewBox="-50 -50 100 100"><path fill="#dfe6e8" d="M0-48 34-34 48 0 34 34 0 48-34 34-48 0-34-34z"/><path fill="#f4f6f2" d="M0-48-34-34-20-12 8-20zM-34-34-48 0-20-12z"/><path fill="#e9eeec" d="M0-48 34-34 8-20zM-20-12-48 0-34 34-10 16zM8-20-20-12-10 16 18 10z"/><path fill="#c9d3d8" d="M34-34 48 0 18 10 8-20zM-34 34 0 48-10 16z"/><path fill="#b3c0c8" d="M48 0 34 34 18 10zM18 10 34 34 0 48-10 16z"/><path fill="#a9b7bf" opacity=".55" d="M-24-20-14-26-6-19-12-10-22-11zM4 0 13-4 19 3 12 9 4 7zM-20 12-13 8-8 14-14 20zM12 24 18 21 21 26 15 30zM16-26 21-28 24-23 19-20z"/></svg>`;stars.after(moon);let count=0,pine,treeV=0,W,H,pg,life;
+if(gl){const compile=(vs,fs)=>{const pg=gl.createProgram();
+for(const[t,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pg,s)}
+gl.linkProgram(pg);return pg};
+pg=compile(VS,FS);gl.useProgram(pg);
 const X=132,Z=84,v=[],ix=[];for(let j=0;j<=Z;j++)for(let i=0;i<=X;i++)v.push(i-X/2,0,j-2);
 for(let j=0;j<Z;j++)for(let i=0;i<X;i++){const k=j*(X+1)+i;(i+j)%2?ix.push(k,k+1,k+X+1,k+1,k+X+2,k+X+1):ix.push(k,k+1,k+X+2,k,k+X+2,k+X+1)}
 count=ix.length;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
@@ -59,19 +61,24 @@ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMEN
 const l=gl.getAttribLocation(pg,'a'),bind=()=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,0,0)};bind();
 pine=gl.createVertexArray();const tv=[];for(const[y0,y1,r]of[[.12,.62,.34],[.4,.84,.25],[.66,1.12,.16]])for(let i=0;i<5;i++){const p=j=>[Math.cos(j*1.2566)*r,y0,Math.sin(j*1.2566)*r];tv.push(...p(i),...p(i+1),0,y1,0)}
 treeV=tv.length/3;gl.bindVertexArray(pine);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tv),gl.STATIC_DRAW);bind();gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);
-for(const n of['cam','R','pr','hz','L','sunC','hor','top','beam','night','lush','tree'])U[n]=gl.getUniformLocation(pg,n)}
+for(const n of['cam','R','pr','hz','L','sunC','hor','top','beam','night','lush','tree'])U[n]=gl.getUniformLocation(pg,n);
+life=wildlife(gl,compile)}
 return{
 size(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,1.6);cv.width=W*d;cv.height=cv.clientHeight*d;if(gl)gl.viewport(0,0,cv.width,cv.height);
-stars.width=W;stars.height=H;const c=stars.getContext('2d');c.fillStyle='#fff';for(let i=0;i<W*H/3800;i++){c.globalAlpha=Math.random()**2*.9+.1;const r=Math.random()<.06?2:1.1;c.fillRect(Math.random()*W,Math.random()*H*.75,r,r)}},
+const sh=stars.clientHeight;if(stars.width===W&&stars.height===sh)return;stars.width=W;stars.height=sh;let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,c=stars.getContext('2d');c.fillStyle='#fff'; // the same stars every time, so a redraw never moves them
+for(let i=0;i<W*sh/3400;i++){c.globalAlpha=rnd()**2*.9+.1;const r=rnd()<.06?2:1.1;c.fillRect(rnd()*W,rnd()*sh*.85,r,r)}},
 // k: a sky from SKY. z: distance along the valley. mx,my: pointer, -1 to 1. pitch: camera dip.
 draw(k,{z,mx=0,my=0,pitch=0,still=false}){
-const s=root.style;s.setProperty('--top',css(k.top));s.setProperty('--hor',css(k.hor));s.setProperty('--ink',k.top[1]*.6+k.hor[1]*.4>.5?'#0a0d0e':'#f6f2ea');s.setProperty('--sun',css(k.sun,cl(k.p*.75)));s.setProperty('--sx',k.x*100-mx*2+'%');s.setProperty('--sy',k.y*100+'%');stars.style.opacity=k.n;
+const s={setProperty(n,v){if(was[n]!==v)root.style.setProperty(n,was[n]=v)}};s.setProperty('--top',css(k.top));s.setProperty('--hor',css(k.hor));s.setProperty('--ink',k.top[1]*.6+k.hor[1]*.4>.5?'#0a0d0e':'#f6f2ea');s.setProperty('--sun',css(k.sun,cl(k.p*.75)));s.setProperty('--sx',k.x*100-mx*2+'%');s.setProperty('--sy',k.y*100+'%');stars.style.opacity=k.n;s.setProperty('--moon',ss((k.n-.21)/.2).toFixed(3));s.setProperty('--mx',(70+5*k.n-mx).toFixed(2)+'%');s.setProperty('--my',(62-42*k.n).toFixed(2)+'%');
 if(!gl)return;
 const x=path(z)+mx*2.2,yaw=Math.atan((path(z+16)-path(z))/16)+mx*.07,rol=still?0:(path(z+14)-2*path(z)+path(z-14))*-.006;
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(rol),sr=Math.sin(rol);
 const r=[cy,0,-sy],u=[-sy*sp,cp,-cy*sp],f=[sy*cp,sp,cy*cp],r2=r.map((v,i)=>v*cr+u[i]*sr),u2=u.map((v,i)=>v*cr-r[i]*sr),asp=W/cv.clientHeight,fo=asp<1?1.35:1.5;
-gl.clearColor(0,0,0,0);gl.clear(16640);gl.uniform3f(U.cam,x,5.2,z);gl.uniformMatrix3fv(U.R,false,[r2[0],u2[0],f[0],r2[1],u2[1],f[1],r2[2],u2[2],f[2]]);gl.uniform2f(U.pr,fo/asp,fo);gl.uniform1f(U.hz,-.34);
-const la=(k.x-.5)*2.2+yaw,le=.16+(1-k.y)*.75,n=Math.hypot(1,le);gl.uniform3f(U.L,Math.sin(la)/n,le/n,Math.cos(la)/n);
-gl.uniform3fv(U.sunC,k.sun.map(v=>v*k.p));gl.uniform3fv(U.hor,k.hor);gl.uniform3fv(U.top,k.top);
-const bx=yaw+mx*.55,by=-.02-my*.22,bn=Math.hypot(1,by);gl.uniform3f(U.beam,Math.sin(bx)/bn,by/bn,Math.cos(bx)/bn);gl.uniform1f(U.night,k.n);gl.uniform1f(U.lush,k.l);
-gl.uniform1f(U.tree,0);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);gl.uniform1f(U.tree,1);gl.bindVertexArray(pine);gl.drawArraysInstanced(gl.TRIANGLES,0,treeV,76*54);gl.bindVertexArray(null)}}}
+gl.clearColor(0,0,0,0);gl.clear(16640);
+const set=u=>{gl.uniform3f(u('cam'),x,5.2,z);gl.uniformMatrix3fv(u('R'),false,[r2[0],u2[0],f[0],r2[1],u2[1],f[1],r2[2],u2[2],f[2]]);gl.uniform2f(u('pr'),fo/asp,fo);gl.uniform1f(u('hz'),-.34);
+const la=(k.x-.5)*2.2+yaw,le=.16+(1-k.y)*.75,n=Math.hypot(1,le);gl.uniform3f(u('L'),Math.sin(la)/n,le/n,Math.cos(la)/n);
+gl.uniform3fv(u('sunC'),k.sun.map(v=>v*k.p));gl.uniform3fv(u('hor'),k.hor);gl.uniform3fv(u('top'),k.top);
+const bx=yaw+mx*.55,by=-.02-my*.22,bn=Math.hypot(1,by);gl.uniform3f(u('beam'),Math.sin(bx)/bn,by/bn,Math.cos(bx)/bn);gl.uniform1f(u('night'),k.n);};
+gl.useProgram(pg);set(n=>U[n]);gl.uniform1f(U.lush,k.l);
+gl.uniform1f(U.tree,0);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);gl.uniform1f(U.tree,1);gl.bindVertexArray(pine);gl.drawArraysInstanced(gl.TRIANGLES,0,treeV,76*54);gl.bindVertexArray(null);
+life(set,z,k.n)}}}

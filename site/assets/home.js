@@ -22,20 +22,24 @@ for(const e of $$('h2')){const cs=getComputedStyle(e),pad=parseFloat(cs.paddingL
 let max=e.clientWidth-pad,[n]=fill(max),best=max;for(let m=max;m>max*.4;m-=12){const[c,wd]=fill(m);if(c>n||wd>max)break;best=m}fill(best)}
 for(const e of $$('h1')){e.style.setProperty('--fs','100px');e.style.setProperty('--w',F);const w=Math.max(...[...e.querySelectorAll('span')].map(s=>s.offsetWidth));e.style.setProperty('--fs',Math.min(e.parentNode.clientWidth*.99/w*100,Hh*(W>1040?.2:.135))+'px')}
 total=Math.max(1,document.body.offsetHeight-Hh);heads=$$('h1,h2').map(e=>({e,y:off(e.closest('article,section')),h:e.offsetHeight}));nar=matchMedia('(max-width:1040px)').matches;$$('.plate,.post').forEach(e=>e.style.transform='');plates=$$(nar?'.post,.app':'.plate,.app').map(e=>({e,y:off(e),h:e.offsetHeight,app:e.matches('.app')}));apps={y:off($('#apps'))};
-kick()}
+wake()}
 const S=[0,.2,.47,.72,.93];
 function sky(){const f=cl(cur/total);let i=0;while(i<3&&f>S[i+1])i++;const t=ss(((f-S[i])/(S[i+1]-S[i])-.3)/.62),a=SKY[i];return mixo(a,SKY[i+1],t)}
-function frame(){raf=0;const still=mq.matches,d=scrollY-cur;cur+=still?d:d*.11;if(Math.abs(d)<.2)cur=scrollY;
+// With Reduce Motion on, everyone still walks and the page still eases into the valley, but slowly, and nothing tilts, swoops or slides
+let calm=false,drawn=0;
+function frame(t){raf=0;const still=mq.matches,d=scrollY-cur;if(calm&&t-drawn<30)return kick();drawn=t; // while nobody scrolls, only the landscape is redrawn, at about 30 frames a second
+cur+=still?d:d*.11;if(Math.abs(d)<.2)cur=scrollY;
 const nv=still?0:cl(d/Hh,-1,1);dv+=(nv*.05-dip)*.09;dv*=.82;dip+=dv;mx+=(tx-mx)*.06;my+=(ty-my)*.06;
-land.draw(sky(),{z:30+(still?0:cur/Hh*24),mx,my,pitch:dip+my*-.02,still});$('#stars').style.transform=`translate(${-mx*14}px,${-(cur*.02%30)}px)`;
+land.draw(sky(),{z:30+cur/Hh*(still?7:24),mx,my,pitch:dip+my*-.02,still});$('#stars').style.transform=`translate(${-mx*14}px,${-cur/total*45}px)`;
+if(calm)return kick();
 heads.forEach((h,i)=>{if(still){if(!i){const o=1-ss((cur/Hh-.015)/.18);h.e.style.opacity=o;h.e.style.visibility=o<.01?'hidden':''}h.e.style.setProperty('--w',F);return}
 if(!i){h.e.style.transform=nar?'':`translateY(${Math.min(cur,Hh)}px)`;const o=1-ss((cur/Hh-.015)/(nar?.16:.21));h.e.style.opacity=o;h.e.style.visibility=o<.01?'hidden':'';h.e.style.setProperty('--w',F-30*cl(cur/Hh*1.5))}
 else{const p=(cur+Hh-h.y)/Hh;h.e.style.setProperty('--w',76+(F-76)*ss(p/.75))}});
 for(const p of plates){const q=(cur+Hh-p.y)/Hh,o=still?1:ss(q/.42);p.e.style.setProperty('--g',(still?60:-20+q*75)+'%');p.e.style.transform=still?'':p.app?`perspective(1600px) translateY(${(1-o)*70}px) rotateY(${mx*5}deg) rotateX(${(1-o)*24-my*3}deg)`:o>.999?'none':`perspective(1300px) translateY(${(1-o)*70}px) rotateX(${(1-o)*-Math.min(40,(nar?7000:10500)/p.h)}deg)`}
 const ap=still?.5:cl((cur+Hh*.8-apps.y)/(Hh*.6));$('.fan').style.setProperty('--f',still?17:ss(ap*1.4)*19);$('#sec').textContent=still?90:Math.round(90-ap*52);
-if(cur!==scrollY||Math.abs(dip)+Math.abs(dv)>2e-4||Math.abs(tx-mx)+Math.abs(ty-my)>.002)kick()}
-const kick=()=>{raf||=requestAnimationFrame(frame)};
-$$('details').forEach(d=>d.addEventListener('toggle',size));let last=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-last)>6){$('header').classList.toggle('off',y>last&&y>120);last=y}kick()},{passive:true});addEventListener('resize',size);mq.addEventListener('change',kick);
-addEventListener('pointermove',e=>{if(e.pointerType==='touch'||mq.matches)return;tx=e.clientX/W*2-1;ty=e.clientY/Hh*2-1;kick()},{passive:true});
+calm=cur===scrollY&&Math.abs(dip)+Math.abs(dv)<=2e-4&&Math.abs(tx-mx)+Math.abs(ty-my)<=.002;kick()}
+const kick=()=>{raf||=requestAnimationFrame(frame)},wake=()=>{calm=false;kick()};
+$$('details').forEach(d=>d.addEventListener('toggle',size));addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);mq.addEventListener('change',wake);
+addEventListener('pointermove',e=>{if(e.pointerType==='touch'||mq.matches)return;tx=e.clientX/W*2-1;ty=e.clientY/Hh*2-1;wake()},{passive:true});
 size();document.fonts.load('340 19px "Newsreader"').then(size);document.fonts.ready.then(size);document.fonts.load('800 40px "Mona Sans"').then(size);document.fonts.addEventListener('loadingdone',size);new ResizeObserver(()=>{if(innerWidth!==W)size()}).observe(document.body);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

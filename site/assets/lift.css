@@ -23,5 +23,5 @@ main{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;min-h
 #set input{width:76px;height:48px;text-align:center;font-weight:800;font-size:22px;background:#e9e2d0;color:#10181a}
 #past{margin:0;font-size:16px;font-weight:600}
 #past:empty{display:none}
-@media(orientation:landscape) and (max-height:560px){main{flex-direction:row;align-items:stretch}#num{font-size:min(56vh,calc(80vw/max(2,var(--n,2))))}#dock{width:min(40vw,360px);margin:0;align-content:end;padding-left:0}#go{min-height:84px;font-size:26px}#tap{padding-bottom:2vh}#set{flex-wrap:wrap;padding:10px 14px}nav{position:absolute;inset:0 0 auto}#tap{padding-top:58px;justify-content:flex-start}}
+@media(orientation:landscape) and (max-height:560px){main{flex-direction:row;align-items:stretch}#num{font-size:min(56vh,calc(80vw/max(2,var(--n,2))))}#dock{width:min(40vw,360px);margin:0;align-content:end;padding-left:0}#go{min-height:84px;font-size:26px}#tap{padding-bottom:2vh}#set{flex-wrap:wrap;padding:10px 14px}#menu{position:absolute;inset:0 0 auto}#tap{padding-top:58px;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){#trees svg{animation:none}}

@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap">
 <link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/menu.css">
 <link rel="stylesheet" href="/assets/lift.css">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/favicon.png">
@@ -18,7 +19,7 @@
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div id="sun"></div></div><canvas id="stars" aria-hidden="true"></canvas><canvas id="land" aria-hidden="true"></canvas>
-<nav><a href="/">Jesse Maxwell</a><a href="/score/">Scores</a></nav>
+<nav id="menu" aria-label="Main"><a class="me" href="/">Jesse Maxwell</a><a href="/score/">Scores</a><a href="/lift" aria-current="page">Timer</a></nav>
 <main>
 <h1 class="sr">Weight lifting timer</h1>
 <div id="tap">
@@ -34,5 +35,6 @@
 </div>
 </main>
 <script type="module" src="/assets/lift.js"></script>
+<script type="module" src="/assets/menu.js"></script>
 </body>
 </html>

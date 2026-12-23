@@ -40,13 +40,14 @@ export function homePage({posts=[],more=false,page=1,failed=false}={}){
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(FONTS)}">
 <link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/menu.css">
 </head>
 <body>
 ${sprite}
 <div id="sky" aria-hidden="true"><div id="sun"></div></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <canvas id="land" aria-hidden="true"></canvas>
-<header><a href="/score/">Scores</a><a href="/lift">Timer</a></header>
+<nav id="menu" aria-label="Main"><a href="/score/">Scores</a><a href="/lift">Timer</a></nav>
 <main>
 <section id="top"><div class="in"><h1 aria-label="Jesse Maxwell"><span class="first" aria-hidden="true">${letters('Jesse',0)}</span><span aria-hidden="true">${letters('Maxwell',5)}</span></h1></div>
 <p id="me">I'm VP of Operations at SwiftOtter, an ecommerce agency in the Kansas City area. I started there in 2012 as a front end developer. Now I build AI agents for our software, finance and operations work, and I write here about what I learn. <a href="https://www.linkedin.com/in/jessemaxwelltech">Find me on LinkedIn</a>.</p></section>
@@ -61,5 +62,6 @@ ${pager}
 </main>
 <footer>© ${new Date().getFullYear()} Jesse Maxwell</footer>
 <script type="module" src="/assets/home.js"></script>
+<script type="module" src="/assets/menu.js"></script>
 </body>
 </html>`}

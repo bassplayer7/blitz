@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap">
 <link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/menu.css">
 <link rel="stylesheet" href="/assets/score.css">
 <link rel="manifest" href="/score/manifest.json">
 <link rel="icon" href="/score/assets/images/site-icon.png">
@@ -18,7 +19,7 @@
 </head>
 <body>
 <div id="sky" aria-hidden="true"><div id="sun"></div></div><canvas id="stars" aria-hidden="true"></canvas><canvas id="land" aria-hidden="true"></canvas>
-<nav><a href="/">Jesse Maxwell</a><a href="/lift">Timer</a></nav>
+<nav id="menu" aria-label="Main"><a class="me" href="/">Jesse Maxwell</a><a href="/score/" aria-current="page">Scores</a><a href="/lift">Timer</a></nav>
 <main>
 <div id="head">
 <div><h1>Card game scores</h1>
@@ -52,5 +53,6 @@
 <dialog id="ask" aria-labelledby="askq"><p id="askq"></p><div class="two"><button type="button" class="yes" id="yes"></button><button type="button" id="no">Cancel</button></div></dialog>
 <dialog id="win" aria-labelledby="who"><div class="art" aria-hidden="true"></div><div class="t"><h2 id="who"></h2><p id="how"></p><div class="two"><button type="button" class="yes" id="again">Play again</button><button type="button" id="keep">Keep looking at scores</button></div></div><div id="fall" aria-hidden="true"></div></dialog>
 <script type="module" src="/assets/score.js"></script>
+<script type="module" src="/assets/menu.js"></script>
 </body>
 </html>

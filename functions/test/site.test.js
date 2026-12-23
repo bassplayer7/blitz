@@ -22,7 +22,10 @@ test('mistakes come back as errors Claude can fix',async()=>{
 test('pages, apps and missing addresses',async()=>{
   for(let i=0;i<9;i++)await store.create({title:`Post ${i}`,body:'Hi.',date:'2026-03-0'+(i+1)});
   assert.match(await(await get('/')).text(),/href="\/page\/2">Older/);const p2=await get('/page/2');assert.equal(p2.status,200);assert.match(await p2.text(),/href="\/">Newer/);
-  for(const[p,s]of[['/page/3',404],['/page/0',404],['/nope',404],['/score/',200],['/score',301],['/lift',200],['/sw.js',200],['/manifest.json',200],['/score/manifest.json',200],['/score/credits',301],['/score/credits.html',301]])assert.equal((await get(p)).status,s,p);
+  for(const[p,s]of[['/page/3',404],['/page/0',404],['/nope',404],['/score/',200],['/score',301],['/lift',200],['/assets/wildlife.js',200],['/assets/menu.js',200],['/assets/menu.css',200],['/sw.js',200],['/manifest.json',200],['/score/manifest.json',200],['/score/credits',301],['/score/credits.html',301]])assert.equal((await get(p)).status,s,p);
   assert.match((await get('/')).headers.get('cache-control'),/s-maxage=60/)});
+test('every page has the same menu and every file kept for offline use exists',async()=>{
+  for(const p of['/','/score/','/lift','/nope']){const h=await(await get(p)).text();assert.match(h,/<nav id="menu"[^>]*>.*<a href="\/score\/"[^>]*>Scores<\/a><a href="\/lift"[^>]*>Timer<\/a><\/nav>/,p);assert.match(h,/\/assets\/menu\.js/,p)}
+  const list=JSON.parse((await(await get('/sw.js')).text()).match(/CORE=(\[.*?\])/)[1].replace(/'/g,'"'));for(const p of list)assert.equal((await get(p)).status,200,p)});
 test('the page still loads when the posts cannot',async()=>{const s=await start(0,{store:{live:async()=>{throw new Error('down')}}});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(await r.text(),/did not load/)}finally{s.close()}});
 test('one broken post does not break the rest',()=>{const p={date:'2026-01-01',tone:0,title:'t'};assert.match(homePage({posts:[{...p,id:'a',body:'## bad'},{...p,id:'b',body:'Good.'}]}),/<p>Good\.<\/p>/)});
