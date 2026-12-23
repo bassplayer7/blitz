@@ -122,7 +122,7 @@ const put=(mesh,x,z,h,size=1)=>{const c=Math.cos(h),s=Math.sin(h),g=(a,b)=>groun
 let lot,den;
 // The bear keeps to its own meadow, up the slope and well away from the trail. One slow lap, with stops to graze.
 function bear(t,add){if(!den){const pts=[];let len=0;for(let i=0;i<=80;i++){const a=i/80*TAU,z=72-Math.cos(a)*9,q=[trail(z)+19-Math.sin(a)*2.5,z];if(i)len+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pts.push([...q,len])}den={pts,len}}
-const a=amble(t,24,9),s=a.d*.55,S=1.3,[x,z]=along(den,s),n=along(den,s+.9),b=along(den,s-.9),h=Math.atan2(n[0]-b[0],n[1]-b[1]),e=.8,sx=Math.sin(h)*e,cz=Math.cos(h)*e,gf=ground(x+sx,z+cz),gb=ground(x-sx,z-cz);
+const a=amble(t,24,9),s=a.d*.5,S=1.08,[x,z]=along(den,s),n=along(den,s+.9),b=along(den,s-.9),h=Math.atan2(n[0]-b[0],n[1]-b[1]),e=.8,sx=Math.sin(h)*e,cz=Math.cos(h)*e,gf=ground(x+sx,z+cz),gb=ground(x-sx,z-cz);
 const phase=pace(s,'bear',S),w=a.go*Math.sin(phase); // it lumbers: the weight rolls from side to side, and the low head swings the other way
 add('bear',{x,y:(gf+gb)/2,z,h,tilt:cl((gf-gb)/(2*e),-.2,.2),roll:-.05*w,size:S,phase,go:a.go,dip:.14*a.go*(1+.2*Math.sin(phase*2))+.36*a.calm*(.75+.25*Math.sin(t*.6)),look:-.16*w+a.calm*Math.sin(t*.8)*.5})}
 // The first hikers set out from the trailhead, walk up the trail and come back
