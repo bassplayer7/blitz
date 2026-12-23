@@ -1,9 +1,9 @@
 // Routes: /, /page/N and /posts are the site, /mcp is the blog's MCP server. Everything else is a static file on Hosting.
 import{homePage,listPage,postPage,missingPage,sitemap,PAGE_SIZE}from'./page.js';
 import{mcp}from'./mcp.js';
-const within=(ms,p)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error(`The posts took longer than ${ms} ms`)),ms)})]).finally(()=>clearTimeout(t))};
+const within=(ms,p)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error(`Firestore took longer than ${ms} ms`)),ms)})]).finally(()=>clearTimeout(t))};
 const ROUTES=[
-  [/^\/$/,async s=>{const[d,me]=await Promise.all([s.live(1,PAGE_SIZE),s.text('about').catch(e=>{console.error(e);return null})]);return homePage({...d,me})}],
+  [/^\/$/,async s=>{const[d,me]=await Promise.all([s.live(1,PAGE_SIZE),within(2000,s.text('about')).catch(e=>{console.error(e);return null})]);return homePage({...d,me})}],
   [/^\/page\/([2-9]|[1-9]\d{1,3})$/,(s,n)=>s.live(+n,PAGE_SIZE).then(d=>d.posts.length?homePage({...d,page:+n}):null)],
   [/^\/posts$/,s=>s.titles().then(titles=>listPage({titles}))],
   [/^\/posts\/([a-z0-9-]{1,80})$/,async(s,id)=>{const[post,titles]=await Promise.all([s.get(id),s.titles()]),i=titles.findIndex(t=>t.id===id);return post?.live?postPage({post,newer:titles[i-1],older:i<0?undefined:titles[i+1]}):null}],

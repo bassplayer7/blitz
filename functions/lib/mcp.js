@@ -9,9 +9,9 @@ import{ICONS}from'./icons.js';
 import{NotFound,today}from'./store.js';
 import{DEFAULT_ABOUT,DEFAULT_GUIDE}from'./texts.js';
 
-const FORMAT=`Posts are short: ${MAX_WORDS} words at most, about AI. The whole post shows on the home page, and it has its own address for sharing. The first paragraph is also what search results show.
+const FORMAT=`Posts are short: ${MAX_WORDS} words at most. The whole post shows on the home page, and it has its own address for sharing. The first paragraph is also what search results show.
 
-Start with a plain paragraph. Its first letter is set large, so avoid opening with an acronym. Then use two or three of these, not all of them:
+Start with a plain paragraph. Its first letter is set large, so avoid opening with an acronym. A very short post may need nothing else. Otherwise use one or two of these:
 **bold**  *italic*  ==highlight==  \`code\`  [link](https://example.com)  :idea: (an icon)
 ## Subheading
 - bullet       - [x] checklist item       1. numbered step
@@ -40,7 +40,7 @@ const guard=fn=>async a=>{try{return say(await fn(a))}catch(e){
   if(!known)console.error(e);return{isError:true,content:[{type:'text',text:known??'That did not work. Try again.'}]}}};
 
 // The writing guide is one saved text. Apps that load skills get it as the write-post skill, and the rest get it from get_writing_guide.
-const guide=async store=>await store.text('guide')??DEFAULT_GUIDE;
+const guide=async store=>{try{return await store.text('guide')??DEFAULT_GUIDE}catch(e){console.error(e);throw new Error('The writing guide could not be read. Try again.')}};
 const SKILL='write-post',ROOT=`skill://${SKILL}/`;
 const files=async store=>({'SKILL.md':`---
 name: ${SKILL}

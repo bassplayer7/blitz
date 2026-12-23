@@ -3,7 +3,7 @@ import{icon,sprite}from'./icons.js';
 import{render,readTime,summary,esc,inline}from'./markup.js';
 import{DEFAULT_ABOUT}from'./texts.js';
 export const PAGE_SIZE=8;
-const SITE='https://jessemaxwell.com',ABOUT='Jesse Maxwell writes short posts about building and using AI at work.';
+const SITE='https://jessemaxwell.com',ABOUT='Short, pointed posts by Jesse Maxwell, VP of Operations at SwiftOtter, on how leaders should think about AI.';
 const FONTS='https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap';
 const letters=(w,from)=>[...w].map((c,i)=>`<i style="--i:${from+i}">${c}</i>`).join('');
 const day=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',...o}),longDate=d=>day(d,{year:'numeric'});
@@ -29,7 +29,7 @@ const APPS=`<section id="apps" aria-label="Apps">
 const pager=(links,label='More posts')=>{const a=links.filter(Boolean);return a.length?`<nav class="pager" aria-label="${label}">${a.map(([href,text,small])=>`<a href="${esc(href)}">${small?`<small>${small}</small> `:''}${esc(text)}</a>`).join('')}</nav>`:''};
 const empty=t=>`<p class="empty">${t}</p>`;
 
-// home: no link to itself in the menu. index: false for pages that are not worth finding in a search.
+// home: its link to itself shows only in the phone menu, where the current page is marked. index: false for pages that are not worth finding in a search.
 function page({title,about=ABOUT,path,main,home=false,index=true,type='website',extra='',data}){
   const url=SITE+path;
   return`<!DOCTYPE html>
@@ -66,7 +66,7 @@ ${sprite}
 <div id="sky" aria-hidden="true"><div id="sun"></div></div>
 <canvas id="stars" aria-hidden="true"></canvas>
 <canvas id="land" aria-hidden="true"></canvas>
-<nav id="menu" aria-label="Main">${home?'':'<a class="me" href="/">Jesse<span> Maxwell</span></a>'}<a href="/score/">Scores</a><a href="/lift">Timer</a></nav>
+<nav id="menu" aria-label="Main"><a class="me${home?' here':''}" href="/"${home?' aria-current="page"':''}>Jesse<span> Maxwell</span></a><a href="/score/">Scores</a><a href="/lift">Timer</a></nav>
 <main>
 ${main}
 </main>
@@ -84,7 +84,7 @@ export function homePage({posts=[],more=false,page:n=1,failed=false,me}={}){
   const top=first?`<section id="top"><div class="in"><h1><span class="sr">Jesse Maxwell</span><span class="first" aria-hidden="true">${letters('Jesse',0)}</span><span aria-hidden="true">${letters('Maxwell',5)}</span></h1></div>
 <p id="me">${bio(me)}</p></section>`
     :`<header class="lead"><h1>Older posts</h1><p>Page ${n}</p></header>`;
-  return page({title:first?'Jesse Maxwell: short posts about using AI at work':`Older posts, page ${n} | Jesse Maxwell`,about:first?ABOUT:`Older posts by Jesse Maxwell about building and using AI at work. Page ${n}.`,path:first?'/':`/page/${n}`,home:first,index:!failed,
+  return page({title:first?'Jesse Maxwell: how leaders should think about AI':`Older posts, page ${n} | Jesse Maxwell`,about:first?ABOUT:`Older posts by Jesse Maxwell on how leaders should think about AI. Page ${n}.`,path:first?'/':`/page/${n}`,home:first,index:!failed,
     data:first&&!failed?{'@graph':[{'@type':'WebSite','@id':SITE+'/#site',name:'Jesse Maxwell',url:SITE+'/',description:ABOUT,inLanguage:'en-US',publisher:{'@id':ME['@id']}},ME]}:null,
     main:[top,list||empty(failed?'The posts did not load. Refresh the page to try again.':'The first post is on its way.'),
       pager([!first&&[n===2?'/':`/page/${n-1}`,'Newer posts'],more&&[`/page/${n+1}`,'Older posts'],(!first||more)&&['/posts','All posts']]),first?APPS:''].join('\n')})}
@@ -98,7 +98,7 @@ export function postPage({post,newer,older}){
 
 export function listPage({titles}){
   const years=Map.groupBy(titles,t=>t.date.slice(0,4));
-  return page({title:'All posts | Jesse Maxwell',about:'Every post by Jesse Maxwell about building and using AI at work, newest first.',path:'/posts',
+  return page({title:'All posts | Jesse Maxwell',about:'Every post by Jesse Maxwell on how leaders should think about AI, newest first.',path:'/posts',
     main:`<header class="lead"><h1>All posts</h1>${titles.length?`<p>${titles.length} post${titles.length===1?'':'s'}, newest first</p>`:''}</header>\n`+([...years].map(([y,a],i)=>`<section class="post t${i%4}${i%2?'':' r'}">
 <h2 class="ti">${y}</h2>
 <div class="plate"><div class="face index"><ul>${a.map(t=>`<li><a href="/posts/${esc(t.id)}">${esc(t.title)}</a><time datetime="${esc(t.date)}">${day(t.date,{month:'short'})}</time></li>`).join('')}</ul></div></div>

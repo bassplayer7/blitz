@@ -5,7 +5,7 @@ export const MAX_WORDS=250;
 export class MarkupError extends Error{}
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const fail=m=>{throw new MarkupError(m)};
-const safeUrl=(u,what,re=/^(https:\/\/|mailto:|\/(?!\/)|#)/i)=>re.test(u)?u:fail(`${what} must start with https://: ${u}`);
+const safeUrl=(u,what,re=/^(https:\/\/|mailto:|\/(?![\/\\])|#)/i)=>re.test(u)?u:fail(`${what} must start with https://: ${u}`);
 
 export function inline(src){
   const hold=[],keep=h=>`\u0000${hold.push(h)-1}\u0000`;
@@ -59,7 +59,7 @@ export function render(src){
     }else if(m=l.match(/^#{1,6}\s+(.*)$/)){i++;out.push(`<h3>${inline(m[1])}</h3>`)}
     else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){i++;out.push('<hr>')}
     else if(m=l.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/)){i++;if(!m[1].trim())fail('Describe the picture between the square brackets, for people who cannot see it');
-      out.push(`<figure><img src="${esc(safeUrl(m[2],'A picture address',/^(https:\/\/|\/(?!\/))/i))}" alt="${esc(m[1])}" loading="lazy">${m[3]?`<figcaption>${inline(m[3])}</figcaption>`:''}</figure>`)}
+      out.push(`<figure><img src="${esc(safeUrl(m[2],'A picture address',/^(https:\/\/|\/(?![\/\\]))/i))}" alt="${esc(m[1])}" loading="lazy">${m[3]?`<figcaption>${inline(m[3])}</figcaption>`:''}</figure>`)}
     else if(/^[-*]\s+\[[xX ]\]\s/.test(l))out.push(`<ul class="check">${li(items(take(/^[-*]\s/),/^[-*]\s+(?:\[[xX ]\]\s+)?(.*)$/),icon('check'))}</ul>`);
     else if(/^[-*]\s/.test(l))out.push(`<ul>${li(items(take(/^[-*]\s/),/^[-*]\s+(.*)$/))}</ul>`);
     else if(/^\d+[.)]\s/.test(l))out.push(`<ol>${li(items(take(/^\d+[.)]\s/),/^\d+[.)]\s+(.*)$/))}</ol>`);
