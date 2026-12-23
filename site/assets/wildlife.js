@@ -6,8 +6,9 @@ const TAU=Math.PI*2,F=Math.fround,fr=x=>x-Math.floor(x),cl=(x,a=0,b=1)=>Math.min
 const h1=(a,b)=>{let x=F(fr(F(a*F(.1031)))),y=F(fr(F(b*F(.1030))));const d=F(F(x*F(y+F(33.33)))+F(y*F(x+F(33.33))));x=F(x+d);y=F(y+d);return fr(F(F(F(F(x+y)*x)*F(7.13))+y))};
 const ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const a=h1(i,j),b=h1(i+1,j),c=h1(i,j+1),d=h1(i+1,j+1);return(a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v};
 const step=(a,b,x)=>ss((x-a)/(b-a)),trail=z=>Math.sin(z*.021)*15+Math.sin(z*.047)*5,tread=z=>trail(z)+Math.sin(z*.13)*.9; // the valley floor, and the hiking trail along it
+const road=(x,z)=>{const u=Math.max(51-z,0);return Math.hypot(x-trail(Math.min(z,51))-9-.02*u*u,Math.max(z-51,0))/Math.hypot(1,.04*u)}; // how far from the middle of the road
 const hill=(x,z)=>{const d=Math.abs(x-trail(z)),r=1-Math.abs(2*ns(x*.021+50,z*.021+50)-1),r2=1-Math.abs(2*ns(x*.052+90,z*.052+90)-1),m=step(4,66,d)*(.5+.5*step(70,150,z));
-const y=m*(r*r*22+r2*8)+ns(x*.3+20,z*.3+20)*(.5+2.8*m)+step(5,14,d)*2;return .35+(y-.35)*step(1,1.7,Math.hypot((x-tread(z)-6.6)/7,(z-51)/3.4))};
+const y=m*(r*r*22+r2*8)+ns(x*.3+20,z*.3+20)*(.5+2.8*m)+step(5,14,d)*2;return .35+(y-.35)*step(1,2.7,Math.hypot((x-tread(z)-6.6)/7,(z-51)/3.4))*step(2.4,13,road(x,z))};
 const C=2.6,seen=new Map(),corner=(i,j)=>{const k=i*100003+j;let p=seen.get(k);if(!p){if(seen.size>6000)seen.clear();const x=(i+(h1(i+500,j+500)-.5)*.8)*C,z=(j+(h1(i+901,j+901)-.5)*.8)*C;seen.set(k,p=[x,hill(x,z),z])}return p};
 const on=(p,a,b,c)=>{const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]),u=((b[2]-c[2])*(p[0]-c[0])+(c[0]-b[0])*(p[1]-c[2]))/d,v=((c[2]-a[2])*(p[0]-c[0])+(a[0]-c[0])*(p[1]-c[2]))/d;return u>-1e-6&&v>-1e-6&&u+v<1.000001?u*a[1]+v*b[1]+(1-u-v)*c[1]:null};
 export function ground(x,z){const I=Math.floor(x/C),J=Math.floor(z/C),p=[x,z];
@@ -145,7 +146,7 @@ if(night>.55)return;
 const T=95,k=Math.floor(t/T),q=(t-k*T)/30,d=k%2?-1:1;if(q<1)for(let i=0;i<5;i++){const r=n=>h1(i+3,n+mod(k,300)),row=Math.ceil(i/2),sd=i%2?1:-1,z=cam+56+sd*row*1.5+r(1)*1.2+Math.sin(t*.4+i)*.5,x=trail(cam+56)+d*(q*150-75-row*2.1-r(2)*.8),y=22+5*h1(mod(k,300),9)+Math.sin(q*7)*1.6+Math.sin(t*.8+i*1.7)*.35,glide=ss((Math.sin(t*.5+i*.35+k)-.45)/.3);
 add('bird',{x,y,z,h:d*Math.PI/2+Math.sin(q*7)*.1,size:1,phase:t*(8.5+r(3))+i*1.9,flap:.75*(1-glide),lift:.12,roll:Math.sin(t*.7+i)*.12})}
 // a hawk turning on warm air. It stays far off and low, like the flock, so neither crosses a pinned title
-const s0=Math.floor((cam-20)/170);for(let s=s0;s<s0+1;s++){const z0=92+s*170,a=t*.24+s*2,R=11+Math.sin(t*.05)*2,beat=ss((Math.sin(t*.31+s)-.8)/.1);if(z0<cam+50)continue;add('hawk',{fade:ss((z0-cam-50)/14),x:trail(z0)+(s%2?-7:7)+Math.cos(a)*R,y:19+Math.sin(t*.11+s)*2,z:z0+Math.sin(a)*R,h:-a,size:1.15,phase:t*7,flap:.5*beat,lift:.2,roll:-.36})}
+const s0=Math.floor((cam-20)/170);for(let s=s0;s<s0+1;s++){const z0=92+s*170,a=t*.24+s*2,R=11+Math.sin(t*.05)*2,beat=ss((Math.sin(t*.31+s)-.8)/.1);if(z0<cam+50)continue;add('hawk',{fade:ss((z0-cam-50)/14),x:trail(z0)+(s%2?-7:s?7:19)+Math.cos(a)*R,y:19+Math.sin(t*.11+s)*2,z:z0+Math.sin(a)*R,h:-a,size:1.15,phase:t*7,flap:.5*beat,lift:.2,roll:-.36})}
 }
 
 const VS=`#version 300 es

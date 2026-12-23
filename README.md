@@ -43,7 +43,7 @@ To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then a
 ## Things to keep
 
 - Motion goes through `site/assets/motion.js`. With Reduce Motion on, or after someone uses the pause button, nothing moves by itself.
-- `hill`, `path` and `tread` are written twice, in the shader (`landscape.js`) and in `wildlife.js`. Change both, or feet leave the ground.
+- `hill`, `path`, `tread` and `road` are written twice, in the shader (`landscape.js`) and in `wildlife.js`. Change both, or feet leave the ground.
 
 - The apps save to `localStorage` under `blitz` and `lift`. People have games saved there, so keep the names and format.
 - `site/sw.js` has to stay at that address. It replaces the old site's offline worker for returning visitors.

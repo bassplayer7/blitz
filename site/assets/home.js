@@ -15,23 +15,23 @@ if(days<1)return'Today';if(days<2)return'Yesterday';if(days<7)return many(days,'
 for(const t of $$('.meta time')){t.title=t.textContent;t.lastChild.textContent=ago(t.dateTime)}
 if('IntersectionObserver'in window){root.classList.add('js');const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');seen.unobserve(e.target)}}),{rootMargin:'0px 0px -22% 0px'});$$('mark').forEach(m=>seen.observe(m))}
 let bare=[];const land=landscape($('#land'),$('#stars'),{text:()=>bare,redraw:()=>wake()});
-const F=106;let nar=false,W,Hh,total=1,heads=[],plates=[],apps,cur=scrollY,vel=0,dip=0,dv=0,mx=0,my=0,tx=0,ty=0,raf=0,zc=null;
+const F=106;let nar=false,W,Hh,day=1,heads=[],plates=[],apps,cur=scrollY,vel=0,dip=0,dv=0,mx=0,my=0,tx=0,ty=0,raf=0,zc=null;
 const off=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
 function size(){W=innerWidth;Hh=innerHeight;land.size();
 for(const e of $$('.ti')){const cs=getComputedStyle(e),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),t=e.dataset.t||=e.textContent;e.style.setProperty('--w',F);const words=t.split(' '),fill=max=>{e.textContent='';let l,wide=0;for(const w of words){const o=l?.textContent;if(l){l.textContent=o+' '+w;if(l.offsetWidth<=max)continue;l.textContent=o}l=document.createElement('span');l.textContent=w;e.append(l,' ')}for(const c of e.children)wide=Math.max(wide,c.offsetWidth);return[e.children.length,wide]};
 let max=e.clientWidth-pad,[n]=fill(max),best=max;for(let m=max;m>max*.4;m-=12){const[c,wd]=fill(m);if(c>n||wd>max)break;best=m}fill(best)}
 for(const e of $$('#top h1')){e.style.setProperty('--fs','100px');e.style.setProperty('--w',F);const w=Math.max(...[...e.querySelectorAll('span:not(.sr)')].map(s=>s.offsetWidth));e.style.setProperty('--fs',Math.min(e.parentNode.clientWidth*.99/w*100,Hh*(W>1040?.2:.135))+'px')}
-total=Math.max(1,document.body.offsetHeight-Hh);heads=$$('#top h1,.ti').map(e=>({e,y:off(e.closest('article,section')),name:!!e.closest('#top')}));nar=matchMedia('(max-width:1040px)').matches;bare=$$(nar?'.lead h1,.lead p':'.ti>span,.lead h1,.lead p');$$('.plate,.post').forEach(e=>e.style.transform='');plates=$$(nar?'.post,.app':'.plate,.app').map(e=>({e,y:off(e),h:e.offsetHeight,app:e.matches('.app')}));apps=$('#apps')&&{y:off($('#apps'))};
+day=Math.max(5*Hh,document.body.offsetHeight-Hh);heads=$$('#top h1,.ti').map(e=>({e,y:off(e.closest('article,section')),name:!!e.closest('#top')}));nar=matchMedia('(max-width:1040px)').matches;bare=$$(nar?'.lead h1,.lead p':'.ti>span,.lead h1,.lead p');$$('.plate,.post').forEach(e=>e.style.transform='');plates=$$(nar?'.post,.app':'.plate,.app').map(e=>({e,y:off(e),h:e.offsetHeight,app:e.matches('.app')}));apps=$('#apps')&&{y:off($('#apps'))};
 wake()}
-const S=[0,.2,.47,.72,.93];
-function sky(){const f=cl(cur/total);let i=0;while(i<3&&f>S[i+1])i++;const t=ss(((f-S[i])/(S[i+1]-S[i])-.3)/.62),a=SKY[i];return mixo(a,SKY[i+1],t)}
+const S=[0,.2,.47,.72,.93]; // the page runs from morning to night. That takes at least five screens of scrolling, so a short page stays in the morning
+function sky(){const f=cl(cur/day);let i=0;while(i<3&&f>S[i+1])i++;const t=ss(((f-S[i])/(S[i+1]-S[i])-.3)/.62),a=SKY[i];return mixo(a,SKY[i+1],t)}
 // With motion off, the valley holds still and only the light changes as you scroll
 let calm=false,drawn=0;
 function frame(t){raf=0;const still=paused(),d=scrollY-cur;if(calm&&t-drawn<30)return kick();drawn=t; // while nobody scrolls, only the landscape is redrawn, at about 30 frames a second
 cur+=still?d:d*.11;if(Math.abs(d)<.2)cur=scrollY;
 const nv=still?0:cl(d/Hh,-1,1);dv+=(nv*.018-dip)*.09;dv*=.82;dip+=dv;mx+=(tx-mx)*.06;my+=(ty-my)*.06;
 const zt=30+cur/Hh*12;if(!still)zc=zc===null?zt:zc+(zt-zc)*.2;
-land.draw(sky(),{z:zc??30,mx,my,pitch:dip+my*-.012,still});if(!still)$('#stars').style.transform=`translate(${-mx*8}px,${-cur/total*45}px)`;
+land.draw(sky(),{z:zc??30,mx,my,pitch:dip+my*-.012,still});if(!still)$('#stars').style.transform=`translate(${-mx*8}px,${-cur/day*45}px)`;
 if(calm&&!still)return kick();
 heads.forEach(h=>{if(still){if(h.name){h.e.style.transform='';const o=1-ss((cur/Hh-.015)/.18);h.e.style.opacity=o;h.e.style.visibility=o<.01?'hidden':''}h.e.style.setProperty('--w',F);return}
 if(h.name){h.e.style.transform=nar?'':`translateY(${Math.min(cur,Hh)}px)`;const o=1-ss((cur/Hh-.015)/(nar?.16:.21));h.e.style.opacity=o;h.e.style.visibility=o<.01?'hidden':'';h.e.style.setProperty('--w',F-18*cl(cur/Hh*1.5))}
