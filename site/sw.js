@@ -1,7 +1,7 @@
 // Keeps the site and both apps working without a connection. Always tries the network first.
 // It lives at the old Workbox worker's address so that it replaces it for returning visitors.
 const CACHE='site-v1',FONTS=['https://fonts.googleapis.com','https://fonts.gstatic.com'];
-const CORE=['/score/','/lift','/assets/app.css','/assets/score.css','/assets/lift.css','/assets/score.js','/assets/lift.js','/assets/scene.js','/assets/landscape.js','/assets/motion.js','/assets/saved.js','/assets/home.css','/assets/home.js','/assets/wildlife.js','/assets/menu.css','/assets/menu.js'];
+const CORE=['/score/','/lift','/assets/app.css','/assets/score.css','/assets/lift.css','/assets/score.js','/assets/lift.js','/assets/scene.js','/assets/landscape.js','/assets/early.js','/assets/motion.js','/assets/saved.js','/assets/home.css','/assets/home.js','/assets/wildlife.js','/assets/menu.css','/assets/menu.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE).then(()=>c.add('/').catch(()=>{}))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const old=(await caches.keys()).filter(k=>k!==CACHE);await Promise.all(old.map(k=>caches.delete(k)));await self.clients.claim();

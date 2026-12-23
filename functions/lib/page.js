@@ -53,6 +53,7 @@ ${extra}<meta name="theme-color" content="#7aa5b6">
 <link rel="icon" href="/icons/favicon.png">
 <link rel="apple-touch-icon" href="/icons/icon-300.png">
 <link rel="manifest" href="/manifest.json">
+<script src="/assets/early.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin href="${esc(FONTS)}">
