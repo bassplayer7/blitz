@@ -39,11 +39,21 @@ const deer={coat:'#b98556',dark:'#6d4a31',pale:'#eadbc0',leg:.8,len:1.16,wide:.3
 const MESH={
 doe:beast(deer),stag:beast({...deer,coat:'#a5714a',antlers:true}),
 fox:beast({trot:true,coat:'#d9702e',dark:'#3a2a24',pale:'#f3e6d4',leg:.34,len:.72,wide:.2,deep:.22,neck:[.13,.13],head:.17,snout:.14,ear:.13,tail:{len:.5,wide:.15,drop:.12,color:'#e58a4a'},limb:.05}),
-bear:(()=>{const s=shape(),coat='#8f6040',dark='#4b3224',n=[.8,.7];
-s.as(coat).z([-.94,.66,.46,.44],[-.7,.69,.86,.78],[-.1,.67,.92,.82],[.34,.77,.9,.96],[.6,.81,.76,.86],[.86,.76,.48,.56]).as(dark).z([-.92,.8,.13,.12],[-1.04,.76,.08,.08]).as('#6b4630').z([-.62,.28,.56,.05],[.55,.3,.56,.05]);
-s.as(coat,NECK,...n).z([.66,.79,.56,.62],[.98,.76,.48,.5],[1.2,.78,.47,.44],[1.34,.75,.33,.32]).as('#c9a374',NECK,...n).z([1.32,.68,.23,.23],[1.56,.65,.17,.16]).as('#1d1613',NECK,...n).z([1.54,.7,.11,.09],[1.6,.7,.08,.06]);
-for(const x of[-1,1])s.as(dark,NECK,...n).y([.94,1.1,.15,.09,x*.17],[1.04,1.09,.15,.08,x*.19],[1.09,1.09,.07,.05,x*.19]).z([1.33,.82,.04,.04,x*.1],[1.36,.82,.03,.03,x*.1]);
-for(const[x,z,p]of[[-1,-.62,0],[-1,.52,.75],[1,-.62,.5],[1,.52,.25]]){const X=x*.29,j=[.5,z,.2,p];s.as(coat,LIMB,...j).y([.62,z,.32,.5,X],[.2,z,.27,.3,X]).as(dark,LIMB,...j).y([.2,z,.27,.3,X],[.08,z,.25,.27,X]).y([.09,z+.04,.28,.36,X],[0,z+.05,.3,.4,X])}return s.v})(),
+bear:(()=>{const s=shape(),coat='#7a5138',back='#8b6044',dark='#46301f',n=[.86,.52];
+// rounded rings: [place along it, middle, width, height, x]. up: the rings stack upward (legs, ears) instead of along the body
+const round=(up,...r)=>{const N=8,c=([k,m,w,h,x=0])=>[...Array(N)].map((_,i)=>{const t=(i+.5)*TAU/N,p=Math.cos(t)*w/2*1.06+x,q=Math.sin(t)*h/2*1.06;return up?[p,k,m+q]:[p,m+q,k]});
+for(let i=1;i<r.length;i++){const a=c(r[i-1]),b=c(r[i]);for(let k=0;k<N;k++){const l=(k+1)%N;s.tri(a[k],a[l],b[l]).tri(a[k],b[l],b[k])}}
+for(const e of[r[0],r.at(-1)]){const a=c(e);for(let k=1;k<N-1;k++)s.tri(a[0],a[k],a[k+1])}};
+s.as(coat);round(0,[-.98,.72,.26,.3],[-.86,.72,.58,.56],[-.6,.71,.76,.7],[-.2,.69,.8,.7],[.12,.72,.76,.72],[.38,.78,.7,.78],[.58,.78,.58,.68],[.72,.78,.42,.5]); // round rump, dip in the back, hump over the shoulders
+s.as(back);round(0,[.02,1.0,.2,.1],[.3,1.1,.34,.2],[.52,1.05,.24,.16]);
+s.as(coat,NECK,...n);round(0,[.5,.84,.52,.54],[.78,.84,.44,.46],[.98,.86,.42,.4],[1.12,.86,.4,.37],[1.22,.84,.28,.27]);
+s.as('#b48d63',NECK,...n);round(0,[1.16,.79,.23,.2],[1.34,.77,.18,.16],[1.42,.77,.13,.12]);s.as('#17110e',NECK,...n);round(0,[1.4,.81,.09,.07],[1.45,.81,.06,.05]);
+for(const x of[-1,1]){s.as(dark,NECK,...n);round(1,[1.0,.98,.1,.07,x*.15],[1.09,.97,.13,.07,x*.17],[1.14,.97,.07,.04,x*.17]);s.as('#17110e',NECK,...n);round(0,[1.17,.91,.05,.05,x*.105],[1.215,.905,.03,.03,x*.1])}
+// legs: a heavy thigh or shoulder that starts inside the body, a thick shin, and a long flat paw
+for(const[x,z,p]of[[-1,-.6,0],[-1,.44,.78],[1,-.6,.5],[1,.44,.28]]){const X=x*.235,hip=z<0,k=.3,J=[.66,z,k,p];
+s.as(coat,LIMB,...J);round(1,[.86,z,.12,.24,X*.8],[.66,z,hip?.33:.29,hip?.52:.4,X],[.46,z+(hip?.02:0),.28,hip?.38:.31,X],[k,z,.23,.26,X]);
+s.as(dark,LIMB,...J);round(1,[k,z,.23,.26,X],[.12,z,.2,.22,X]);round(1,[.12,z+.03,.21,.28,X],[.04,z+.06,.25,.38,X],[0,z+.06,.25,.38,X])}
+return s.v})(),
 dog:beast({trot:true,coat:'#d8b070',dark:'#b48a4e',pale:'#f0ddb4',leg:.36,len:.7,wide:.22,deep:.26,neck:[.17,.12],head:.18,snout:.12,ear:.08,tail:{len:.34,wide:.09,drop:-.14},limb:.06}),
 hiker:(()=>{const s=shape();
 for(const x of[-1,1]){const p=x<0?0:.5,X=x*.1;s.as('#4a5560',LIMB,.74,0,.4,p).y([.78,0,.16,.19,X],[.4,0,.12,.14,X],[.09,0,.1,.12,X]).as('#6b4a30',LIMB,.74,0,.4,p).y([.1,.02,.13,.2,X],[0,.03,.13,.26,X]);
@@ -91,7 +101,7 @@ MESH.sign=truck().box('#6b4a2f',.62,.74,0,1.75,-.06,.06,true).box('#7d5836',-.95
 const CAST=[['stag','doe'],['fox'],['doe','doe'],['fox']],GAP=38,FIRST=94;
 const HOW={doe:{v:.66,walk:21,rest:7},stag:{v:.66,walk:21,rest:7},fox:{v:.95,walk:26,rest:3.5}};
 // how far a leg swings and how much of each stride the foot is on the ground
-const HEAD=50,ROUND=150,GAIT={doe:[.8,.36,.62],stag:[.8,.36,.62],bear:[.5,.4,.68],fox:[.34,.5,.5],dog:[.36,.5,.5],hiker:[.74,.36,.6]};
+const HEAD=50,ROUND=150,GAIT={doe:[.8,.36,.62],stag:[.8,.36,.62],bear:[.66,.36,.66],fox:[.34,.5,.5],dog:[.36,.5,.5],hiker:[.74,.36,.6]};
 const PARTY=[['#e8622c','#2f8fd0','dog'],['#f0c02e','#3f9a78'],['#46a0d8','#d0453f']],BEAT=150;
 const homes=new Map();
 function home(m){let g=homes.get(m);if(g)return g;if(homes.size>40)homes.clear();
@@ -113,8 +123,8 @@ function bear(u,t,add){const inn=mv(u<100?u:u-ROUND,-10,16),out=mv(u,36,60),loop
 const f=u<100?inn.f-out.f:inn.f,x0=MEADOW[0]+(1-Math.cos(th))*R,z0=MEADOW[1]+Math.sin(th)*R,x=x0+(CROSS[0]-MEADOW[0])*f,z=z0+(CROSS[1]-MEADOW[1])*f;
 let h=loop?th:u>=138?swing(0,WAY,ss((u-138)/2)):u<34?WAY:u<60?swing(WAY,WAY+3.1,ss((u-34)/2)):swing(WAY+3.1,0,ss((u-60)/2));
 const go=loop?a.go:Math.max(inn.go,out.go,(u>34&&u<36||u>60&&u<62||u>138&&u<140)?.6:0),d=loop?a.d/D*TAU*R:(f+(out.f>0?2*out.f:0))*TRIP+u*.25,S=1.3,e=.8,sx=Math.sin(h)*e,cz=Math.cos(h)*e,gf=ground(x+sx,z+cz),gb=ground(x-sx,z-cz),calm=loop?a.calm:u>16&&u<34?ss((u-17)/1.5)*ss((33.5-u)/1.2):0;
-const phase=pace(d,'bear',S),w=go*Math.sin(phase); // it lumbers: the weight rolls from side to side, the hips swing, and the low head swings the other way
-add('bear',{x:x+w*.05*Math.cos(h),y:(gf+gb)/2,z:z-w*.05*Math.sin(h),h:h+.07*go*Math.sin(phase+.7),tilt:(gf-gb)/(2*e),roll:-.075*w,size:S,phase,go,dip:.13*go*(1+.4*Math.sin(phase*2))+.4*calm*(.75+.25*Math.sin(t*.6)),look:-.24*w+calm*Math.sin(t*.8)*.5})}
+const phase=pace(d,'bear',S),w=go*Math.sin(phase); // it lumbers: the weight rolls from side to side, and the low head swings the other way
+add('bear',{x,y:(gf+gb)/2,z,h,tilt:cl((gf-gb)/(2*e),-.2,.2),roll:-.05*w,size:S,phase,go,dip:.14*go*(1+.2*Math.sin(phase*2))+.36*calm*(.75+.25*Math.sin(t*.6)),look:-.16*w+calm*Math.sin(t*.8)*.5})}
 function walkers(u,t,add){const a=mv(u,0,15),run=mv(u,16.1,19.8,.4),b=mv(u,60,95),c=mv(u,103,138),far=12,up=28,z0=HEAD+a.f*far-run.f*far+(b.f-c.f)*up;
 PARTY[0].forEach((who,i)=>{const dog=who==='dog',late=i*.12,q=u-late,turn=ss((q-15.2)/.7)-ss((q-20.4)/.9)+ss((q-100.5)/1.6)-ss((q-146)/1.8),z=z0-(dog?.7:i*1.5),x=tread(z)+(dog?.95:i?-.22:.22),go=Math.max(a.go,b.go,c.go,run.go);
 const h=Math.atan2(tread(z+.5)-tread(z-.5),1)+turn*Math.PI,k=dog?'dog':'hiker',d=(a.f*far+(b.f+c.f)*up)+run.f*far*.6,scared=u>15&&u<58?1:0;

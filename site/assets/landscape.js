@@ -56,7 +56,7 @@ c=mix(c,hor,f*mix(1.,.9,night));
 o=vec4(c,1.)*smoothstep(214.,190.,D);}`;
 // text(): elements with no panel behind them, which the moon must not sit behind. redraw(): called if the browser drops the drawing and it has to be made again.
 export function landscape(cv,stars,{text=()=>[],redraw=()=>{}}={}){
-const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true}),U={},was={};let lag=0,held=0;
+const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true}),U={},was={};let lag=0,held=0,rise=-1,ticked=0;
 const clock=still=>{const n=Date.now();if(still)return(held||=n-lag)/1000;if(held){lag=n-held;held=0}return(n-lag)/1000}; // stops while motion is paused, then carries on from there
 const moon=document.createElement('div');moon.id='moon';moon.ariaHidden='true';moon.innerHTML=`<svg viewBox="-50 -50 100 100"><path fill="#dfe6e8" d="M0-48 34-34 48 0 34 34 0 48-34 34-48 0-34-34z"/><path fill="#f4f6f2" d="M0-48-34-34-20-12 8-20zM-34-34-48 0-20-12z"/><path fill="#e9eeec" d="M0-48 34-34 8-20zM-20-12-48 0-34 34-10 16zM8-20-20-12-10 16 18 10z"/><path fill="#c9d3d8" d="M34-34 48 0 18 10 8-20zM-34 34 0 48-10 16z"/><path fill="#b3c0c8" d="M48 0 34 34 18 10zM18 10 34 34 0 48-10 16z"/><path fill="#a9b7bf" opacity=".55" d="M-24-20-14-26-6-19-12-10-22-11zM4 0 13-4 19 3 12 9 4 7zM-20 12-13 8-8 14-14 20zM12 24 18 21 21 26 15 30zM16-26 21-28 24-23 19-20z"/></svg>`;stars.after(moon);let count=0,pine,treeV=0,W,H,pg,life;
 const build=()=>{const compile=(vs,fs)=>{const pg=gl.createProgram();
@@ -79,10 +79,12 @@ const sh=stars.clientHeight;if(stars.width===W&&stars.height===sh)return;stars.w
 for(let i=0;i<W*sh/3400;i++){c.globalAlpha=rnd()**2*.9+.1;const r=rnd()<.06?2:1.1;c.fillRect(rnd()*W,rnd()*sh*.85,r,r)}},
 // k: a sky from SKY. z: distance along the valley. mx,my: pointer, -1 to 1. pitch: camera dip.
 draw(k,{z,mx=0,my=0,pitch=0,still=false}){
-const s={setProperty(n,v){if(was[n]!==v)root.style.setProperty(n,was[n]=v)}};s.setProperty('--top',css(k.top));s.setProperty('--hor',css(k.hor));const day=k.top[1]*.6+k.hor[1]*.4>.5;s.setProperty('--ink',day?'#0a0d0e':'#f6f2ea');s.setProperty('--halo',day?'#fff6e2b0':'#0a1418b8');s.setProperty('--sun',css(k.sun,cl(k.p*.75)));s.setProperty('--sx',k.x*100-mx*2+'%');s.setProperty('--sy',k.y*100+'%');stars.style.opacity=k.n;const up=ss((k.n-.21)/.2);
-if(up>0){const h=cv.clientHeight,tall=W<h,x=tall?.26:.6,y=.62-(tall?.46:.53)*ss(k.n),r=cl(Math.max(W,h)*.064,58,104)/2;let v=1; // it clouds over before it reaches any words
-for(const e of text()){const b=e.getBoundingClientRect();if(b.width)v=Math.min(v,ss((Math.hypot(Math.max(b.left-x*W,0,x*W-b.right),Math.max(b.top-y*h,0,y*h-b.bottom))-r-6)/36))}
-s.setProperty('--mx',(x*100).toFixed(2)+'%');s.setProperty('--my',(y*100).toFixed(2)+'%');s.setProperty('--moon',(up*v).toFixed(3))}else s.setProperty('--moon','0');
+const s={setProperty(n,v){if(was[n]!==v)root.style.setProperty(n,was[n]=v)}};s.setProperty('--top',css(k.top));s.setProperty('--hor',css(k.hor));const day=k.top[1]*.6+k.hor[1]*.4>.5;s.setProperty('--ink',day?'#0a0d0e':'#f6f2ea');s.setProperty('--halo',day?'#fff6e2b0':'#0a1418b8');s.setProperty('--sun',css(k.sun,cl(k.p*.75)));s.setProperty('--sx',k.x*100-mx*2+'%');s.setProperty('--sy',k.y*100+'%');stars.style.opacity=k.n;
+// The moon rises from behind the ridge as the sky darkens, and sets the same way. It takes its time even when the sky changes fast.
+const h=cv.clientHeight,tall=W<h,want=ss((k.n-.04)/.86),now=performance.now(),far=want-rise;rise=still||rise<0?want:rise+Math.sign(far)*Math.min(Math.abs(far),Math.min(.1,(now-ticked)/1000)*.14);ticked=now;
+if(rise>0){const x=tall?.26:.94,y=still?(tall?.16:.2):.8-(tall?.64:.6)*rise,r=cl(Math.max(W,h)*.064,58,104)/2;let v=1; // it clouds over well before it reaches any words
+for(const e of text()){const b=e.getBoundingClientRect();if(b.width)v=Math.min(v,ss((Math.hypot(Math.max(b.left-x*W,0,x*W-b.right),Math.max(b.top-y*h,0,y*h-b.bottom))-r-6)/90))}
+s.setProperty('--mx',(x*100).toFixed(2)+'%');s.setProperty('--my',(y*100).toFixed(2)+'%');s.setProperty('--moon',((still?rise:cl(.45+rise*.7))*v).toFixed(3))}else s.setProperty('--moon','0');
 if(!gl)return;
 const x=path(z)+mx*1.2,yaw=Math.atan((path(z+16)-path(z))/16)+mx*.04,rol=still?0:(path(z+14)-2*path(z)+path(z-14))*-.003;
 const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(rol),sr=Math.sin(rol);
