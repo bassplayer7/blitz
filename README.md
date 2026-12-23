@@ -1,9 +1,52 @@
-# A web app for tracking scores - especially for card games
+# jessemaxwell.com
 
-Play the game: **[jessemaxwell.com](https://jessemaxwell.com/)**
+Short posts about AI, a card game score tracker (`/score/`) and a weight lifting timer (`/lift`). Posts are written by talking to Claude, which publishes them through the site's own MCP server.
 
-----
+| Folder | What it holds |
+| --- | --- |
+| `site/` | Everything static: both apps, styles, scripts, icons, the offline worker |
+| `functions/` | The server: the home page and `/mcp`. Posts are in Firestore |
+| `infra/` | OpenTofu for the Google project `jessemaxwell-app` |
+| `scripts/` | The local server, its sample posts and the browser checks |
 
-The goal of this scoreboard is to make keeping track of score during card games incredibly easy. No more sheets of paper with lines of scores. Simply enter the score at the end of each round. The app keeps track of who is in the lead (or if they are tied) and how many points until the end of the game. You can even change the players' colors to match the color of their deck of cards, if applicable.
+## Work on it
 
-Access the score board at [jessemaxwell.com](https://jessemaxwell.com/). Pull requests, code reviews, suggestions, and bug reports are all *welcome*.
+```
+cd functions
+npm install
+npm run dev     # http://127.0.0.1:8080, with sample posts held in memory. MANY=40 adds 40 more
+npm test
+```
+
+`npm run test:firestore` runs the same tests against the Firestore emulator. It needs Java 25.
+
+To check every page in Chromium, Safari's engine and Firefox, run `npm ci && npm run setup` once in `scripts/qa`, then `npm run qa`.
+
+Claude Code has a skill for each part of the work, in `.claude/skills/`: `/update` to change the site, `/qa` to test it and `/deploy` to release it.
+
+## Release it
+
+Open a pull request. GitHub runs the tests and shows the OpenTofu plan. Merging to `master` applies the plan and puts the site up. Nothing is applied from a laptop.
+
+`infra/bootstrap.sh` is the one exception. The project's owner runs it once, so that GitHub can sign in to Google.
+
+## Connect Claude
+
+The key is made during the first release and is only in Secret Manager, as `blog-mcp-key`.
+
+In Claude, add a custom connector with the address `https://jessemaxwell.com/mcp`. Under Request headers, add `authorization` with the value `Bearer`, a space, then the key.
+
+To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then add the connector again.
+
+## Addresses
+
+- `/` shows the newest 8 posts, and `/page/2` onward shows older ones.
+- `/posts` lists every post by year. `/posts/<id>` is one post's lasting address, for sharing and search.
+- `/sitemap.xml` is made from the posts.
+
+## Things to keep
+
+- Motion goes through `site/assets/motion.js`. With Reduce Motion on, or after someone uses the pause button, nothing moves by itself.
+- `hill`, `path`, `tread` and `road` are written twice, in the shader (`landscape.js`) and in `wildlife.js`. Change both, or feet leave the ground.
+- The apps save to `localStorage` under `blitz` and `lift`. People have games saved there, so keep the names and format.
+- `site/sw.js` has to stay at that address. It replaces the old site's offline worker for returning visitors.

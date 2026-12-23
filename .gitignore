@@ -1,2 +1,29 @@
-node_modules
+.DS_Store
+node_modules/
+/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor directories and files
 .idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Keys and local state never go in git
+.env
+.env.*
+*.pem
+*.key
+.firebase/
+*-debug.log
+infra/.terraform/
+infra/.build/
+*.tfstate*
+
+# Review notes
+.code-reviews/
+.qa/

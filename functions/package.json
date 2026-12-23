@@ -1,0 +1,23 @@
+{
+  "name": "jesse-maxwell-site",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node ../scripts/dev.js",
+    "test:firestore": "firebase --config ../firebase.json --project demo-site emulators:exec --only firestore \"npm test\""
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "@google-cloud/functions-framework": "^5.0.5",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "firebase-tools": "^16.0.1"
+  }
+}

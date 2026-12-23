@@ -1,0 +1,34 @@
+{
+  "name": "Card game scores",
+  "lang": "en-US",
+  "short_name": "Scores",
+  "description": "Keep track of card game scores without paper and math.",
+  "icons": [
+    {
+      "src": "assets/images/touch-icon-full.png",
+      "type": "image/png",
+      "sizes": "310x310"
+    },
+    {
+      "src": "assets/images/touch-icon-very-large.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    },
+    {
+      "src": "assets/images/touch-icon-large.png",
+      "type": "image/png",
+      "sizes": "120x120"
+    },
+    {
+      "src": "assets/images/touch-icon.png",
+      "type": "image/png",
+      "sizes": "64x64"
+    }
+  ],
+  "start_url": ".",
+  "scope": "/score/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d0e",
+  "theme_color": "#0a0d0e"
+}

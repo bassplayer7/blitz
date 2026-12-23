@@ -1,0 +1,5 @@
+{
+  "title": "only-site-roles",
+  "description": "The deploy account can hand out only the roles in infra/main.tf",
+  "expression": "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(['roles/datastore.user', 'roles/cloudbuild.builds.builder'])"
+}

@@ -1,0 +1,45 @@
+name: Deploy
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+      id-token: write
+  deploy:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with: { tofu_version: 1.13.2, tofu_wrapper: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: functions/package-lock.json }
+      - run: npm ci # before signing in, so no package's install script can use the sign-in
+        working-directory: functions
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/155957441702/locations/global/workloadIdentityPools/github/providers/github
+          service_account: site-deploy@jessemaxwell-app.iam.gserviceaccount.com
+      - name: Apply
+        run: tofu init -input=false -lockfile=readonly && tofu apply -input=false -auto-approve
+        working-directory: infra
+      - name: Put the site up
+        run: functions/node_modules/.bin/firebase deploy --only hosting --project jessemaxwell-app --non-interactive
+      - name: Check the live site
+        run: |
+          for p in / /score/ /lift /sw.js /manifest.json; do curl -fsS --retry 5 --retry-all-errors -o /dev/null "https://jessemaxwell.com$p"; done
+          curl -fsS https://jessemaxwell.com/ | grep -q '<link rel="stylesheet" href="/assets/home.css">'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST https://jessemaxwell.com/mcp)" = 401

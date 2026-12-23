@@ -1,0 +1,51 @@
+import test,{before,after}from'node:test';import assert from'node:assert/strict';
+import{Client}from'@modelcontextprotocol/sdk/client/index.js';import{StreamableHTTPClientTransport}from'@modelcontextprotocol/sdk/client/streamableHttp.js';
+import{start,DEV_KEY}from'../../scripts/dev.js';import{memoryStore}from'../lib/store.js';import{allowed}from'../lib/mcp.js';import{homePage,postPage}from'../lib/page.js';
+let srv,base,c;const store=memoryStore();
+before(async()=>{srv=await start(0,{store});base=`http://127.0.0.1:${srv.address().port}`;c=new Client({name:'test',version:'1'});await c.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:`Bearer ${DEV_KEY}`}}}))});
+after(async()=>{await c.close();srv.close()});
+const call=async(name,args)=>{const r=await c.callTool({name,arguments:args});let v=r.content[0].text;try{v=JSON.parse(v)}catch{}return{err:!!r.isError,v}},get=p=>fetch(base+p,{redirect:'manual'});
+test('the key is required',async()=>{
+  for(const a of[undefined,'Bearer wrong','Bearer ',DEV_KEY,`Basic ${DEV_KEY}`])for(const method of['POST','GET','DELETE']){const r=await fetch(base+'/mcp',{method,headers:{'Content-Type':'application/json',...(a&&{Authorization:a})},body:method==='POST'?'{}':undefined});assert.equal(r.status,401);assert.equal(r.headers.get('cache-control'),'no-store')}
+  for(const k of[undefined,'','short'])assert.equal(allowed(`Bearer ${k}`,k),false)});
+test('exactly four tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','list_posts','take_down_post','update_post']));
+test('a post goes up, changes, comes down and comes back',async()=>{
+  assert.match(await(await get('/')).text(),/first post is on its way/);
+  const p=await call('create_post',{title:'Hello <there>',body:'My **first** post.'});assert.equal(p.err,false);assert.equal(p.v.url,'https://jessemaxwell.com/posts/hello-there');
+  let h=await(await get('/')).text();assert.match(h,/<h2 class="ti">Hello &lt;there&gt;<\/h2>/);assert.match(h,/My <strong>first<\/strong> post/);
+  await call('update_post',{id:'hello-there',body:'Better text.'});assert.match(await(await get('/')).text(),/Better text\./);
+  await call('take_down_post',{id:'hello-there'});assert.doesNotMatch(await(await get('/')).text(),/Better text/);assert.equal((await call('list_posts',{})).v[0].live,false);
+  await call('update_post',{id:'hello-there',live:true});assert.match(await(await get('/')).text(),/Better text/)});
+test('mistakes come back as errors Claude can fix',async()=>{
+  for(const[n,a,re]of[['create_post',{title:'x',body:'word '.repeat(300)},/limit is 250/],['create_post',{title:'x',body:'Hi.',date:'2026-02-30'},/real date/],['create_post',{title:'x',body:'Hi.',date:'2999-01-01'},/future/],['update_post',{id:'nope',title:'x'},/no post with the id/],['update_post',{id:'hello-there'},/Nothing to change/],['take_down_post',{id:'../x'},/./]]){const r=await call(n,a);assert.equal(r.err,true,n);assert.match(String(r.v.message??JSON.stringify(r.v)),re)}
+  assert.equal((await store.all()).length,1)});
+test('pages, apps and missing addresses',async()=>{
+  for(let i=0;i<9;i++)await store.create({title:`Post ${i}`,body:'Hi.',date:'2026-03-0'+(i+1)});
+  assert.match(await(await get('/')).text(),/href="\/page\/2">Older/);const p2=await get('/page/2');assert.equal(p2.status,200);assert.match(await p2.text(),/href="\/">Newer/);
+  for(const[p,s]of[['/page/3',404],['/page/0',404],['/page/1',404],['/posts',200],['/posts/hello-there',200],['/posts/nope',404],['/posts/No%20pe',404],['/robots.txt',200],['/icons/share.jpg',200],['/assets/motion.js',200],['/nope',404],['/score/',200],['/score',301],['/lift',200],['/assets/wildlife.js',200],['/assets/menu.js',200],['/assets/menu.css',200],['/sw.js',200],['/manifest.json',200],['/score/manifest.json',200],['/score/credits',301],['/score/credits.html',301]])assert.equal((await get(p)).status,s,p);
+  assert.match((await get('/')).headers.get('cache-control'),/s-maxage=60/)});
+test('every page has the same menu and every file kept for offline use exists',async()=>{
+  for(const p of['/','/page/2','/posts','/posts/hello-there','/score/','/lift','/nope']){const h=await(await get(p)).text();assert.match(h,/<nav id="menu"[^>]*>.*<a href="\/score\/"[^>]*>Scores<\/a><a href="\/lift"[^>]*>Timer<\/a><\/nav>/,p);assert.match(h,/\/assets\/menu\.js/,p)}
+  const list=JSON.parse((await(await get('/sw.js')).text()).match(/CORE=(\[.*?\])/)[1].replace(/'/g,'"'));for(const p of list)assert.equal((await get(p)).status,200,p)});
+test('the page still loads when the posts cannot',async()=>{const s=await start(0,{store:{live:async()=>{throw new Error('down')}}});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(await r.text(),/did not load/)}finally{s.close()}});
+test('one broken post does not break the rest',()=>{const p={date:'2026-01-01',tone:0,title:'t'};assert.match(homePage({posts:[{...p,id:'a',body:'## bad'},{...p,id:'b',body:'Good.'}]}),/<p>Good\.<\/p>/)});
+
+test('every post has a lasting page of its own, and a list and sitemap that reach it',async()=>{
+  const st=memoryStore();for(let i=1;i<=34;i++)await st.create({title:`Note ${i}`,body:`Opening ${i} with **bold** & "quotes".\n\n## Part\nMore.`,date:`20${25+(i>20)}-01-${String((i%28)+1).padStart(2,'0')}`});
+  await st.create({title:'Hidden',body:'Not yet.',live:false});const s=await start(0,{store:st}),b=`http://127.0.0.1:${s.address().port}`,read=async p=>{const r=await fetch(b+p);return[r.status,await r.text(),r]};
+  try{
+    const[,h]=await read('/posts/note-3');assert.match(h,/<h1 class="ti">Note 3<\/h1>/);assert.match(h,/<title>Note 3 \| Jesse Maxwell<\/title>/);assert.match(h,/name="description" content="Opening 3 with bold &amp; &quot;quotes&quot;\."/);assert.match(h,/rel="canonical" href="https:\/\/jessemaxwell\.com\/posts\/note-3"/);assert.match(h,/<h2>Part<\/h2>/);assert.match(h,/<small>Newer<\/small>/);assert.match(h,/<small>Older<\/small>/);
+    const data=JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);assert.equal(data['@type'],'BlogPosting');assert.equal(data.headline,'Note 3');assert.equal(data.description,'Opening 3 with bold & "quotes".');
+    const seen=new Set();for(let n=1;n<=5;n++){const[c,t]=await read(n===1?'/':`/page/${n}`);assert.equal(c,200);for(const m of t.matchAll(/<article[^>]* id="([^"]+)"/g))seen.add(m[1])}assert.equal(seen.size,34);
+    const[,l]=await read('/posts');assert.equal([...l.matchAll(/<li><a href="\/posts\//g)].length,34);assert.ok(l.indexOf('>2026<')<l.indexOf('>2025<'));assert.doesNotMatch(l,/Hidden/);
+    const[,m,r]=await read('/sitemap.xml');assert.match(r.headers.get('content-type'),/xml/);assert.equal([...m.matchAll(/<loc>/g)].length,38);assert.doesNotMatch(m,/hidden/);
+    const[c,n]=await read('/posts/hidden');assert.equal(c,404);assert.match(n,/noindex/)}finally{s.close()}});
+test('Claude can reach posts older than the first 50',async()=>{const r=await call('list_posts',{limit:2,skip:1});assert.equal(r.v.length,2);assert.equal(r.v[0].id,(await store.all())[1].id)});
+test('a post title cannot break out of the page data',()=>{const h=postPage({post:{id:'a',title:'</script><b>',date:'2026-01-01',tone:0,body:'Hi.'}});assert.doesNotMatch(h,/<\/script><b>/)});
+test('the local server stays inside site/ and answers only to this machine',async()=>{const{request}=await import('node:http');
+  const ask=(path,host)=>new Promise((ok,no)=>request({port:srv.address().port,host:'127.0.0.1',path,headers:host?{host}:{}},r=>{r.resume();ok(r.statusCode)}).on('error',no).end());
+  for(const p of['/..%2fREADME.md','/..%2f.firebaserc','/assets/..%2f..%2fREADME.md','/%2e%2e%2fREADME.md'])assert.equal(await ask(p),404,p);
+  assert.equal(await ask('/assets/motion.js'),200);assert.equal(await ask('/assets/motion.js','evil.example'),403)});
+test('changes and refused sign-ins are logged, without the key or the text',async t=>{const lines=[];t.mock.method(console,'log',l=>lines.push(l));
+  await call('create_post',{title:'Logged',body:'Private words.'});await call('take_down_post',{id:'logged'});await fetch(base+'/mcp',{method:'POST',headers:{Authorization:'Bearer wrong-key-value'}});
+  const all=lines.join('\n');assert.match(all,/create_post.*logged/);assert.match(all,/take_down_post.*logged/);assert.match(all,/refused/);assert.doesNotMatch(all,/Private words|wrong-key|not-a-secret/)});

@@ -1,0 +1,14 @@
+{
+  "name": "jesse-maxwell-site-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "playwright install chromium webkit firefox",
+    "qa": "node run.js",
+    "share": "node share.js"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
+  }
+}

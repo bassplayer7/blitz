@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /mcp
+
+Sitemap: https://jessemaxwell.com/sitemap.xml

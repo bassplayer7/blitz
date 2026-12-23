@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Card game score tracker | Jesse Maxwell</title>
+<meta name="description" content="Keep track of card game scores without paper and math. Works on your phone, saves your game and shows who is leading.">
+<link rel="canonical" href="https://jessemaxwell.com/score/">
+<meta property="og:site_name" content="Jesse Maxwell">
+<meta property="og:title" content="Card game score tracker">
+<meta property="og:description" content="Keep track of card game scores without paper and math. Works on your phone, saves your game and shows who is leading.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jessemaxwell.com/score/">
+<meta property="og:image" content="https://jessemaxwell.com/icons/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/early.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/menu.css">
+<link rel="stylesheet" href="/assets/score.css">
+<link rel="manifest" href="/score/manifest.json">
+<link rel="icon" href="/score/assets/images/site-icon.png">
+<link rel="apple-touch-icon" href="/score/assets/images/touch-icon-very-large.png">
+<meta name="theme-color" content="#0a0d0e">
+</head>
+<body>
+<div id="sky" aria-hidden="true"><div id="sun"></div></div><canvas id="stars" aria-hidden="true"></canvas><canvas id="land" aria-hidden="true"></canvas>
+<nav id="menu" aria-label="Main"><a class="me" href="/">Jesse<span> Maxwell</span></a><a href="/score/" aria-current="page">Scores</a><a href="/lift">Timer</a></nav>
+<main>
+<div id="head">
+<div><h1>Card game scores</h1>
+<dl><div><dt>Points left</dt><dd id="left"></dd></div><div id="leadbox"><dt>Lead player</dt><dd id="lead"></dd></div><div><dt>Round</dt><dd id="round"></dd></div></dl></div>
+<div id="climb" role="img" aria-label="Each player's flag climbs toward the winning score"></div>
+</div>
+<ul id="players"></ul>
+<div id="bar">
+<button type="button" id="fin">Finish game</button>
+<button type="button" id="add"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New player</button>
+<button type="button" id="undo">Undo</button>
+<button type="button" id="zero">Clear scores</button>
+<button type="button" id="new">Reset game</button>
+<label for="goal">Points to win <input id="goal" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+</div>
+<p class="sr" role="status" id="live"></p>
+<section id="info">
+<div><h2>Tips</h2><ul>
+<li>Tap a player's name to rename them, change their color or remove them. You can match the color to the back of their cards.</li>
+<li>Tap a player's score to see every round.</li>
+<li>Use the arrows above your keyboard to move from score to score. It will assume it is a positive score.</li>
+<li>On a phone, swipe a player to the left to remove them.</li>
+<li>Your game is always saved to your device. Go ahead and Google to find out the only planet that turns clockwise and then pick up here where you left off.</li></ul></div>
+<div><h2>About this scoreboard</h2>
+<p>Tracking scores always seemed to involve one person spending a good deal of time writing scores down and then adding everything up. This works with any card game where you keep score over several rounds.</p>
+<p>It works well with games such as Dutch Blitz&reg;, but it is not affiliated with, nor endorsed by Dutch Blitz&reg; in any way. It is open source and was built completely independently.</p>
+<p><a href="https://www.amazon.com/gp/product/B000BBU0KS/?tag=bluegpiano-20">Purchase the game on Amazon</a> (affiliate link)</p></div>
+</section>
+</main>
+<footer><p>© 2026 Jesse Maxwell</p></footer>
+<dialog id="ask" aria-labelledby="askq"><p id="askq"></p><div class="two"><button type="button" class="yes" id="yes"></button><button type="button" id="no">Cancel</button></div></dialog>
+<dialog id="win" aria-labelledby="who"><div class="art" aria-hidden="true"></div><div class="t"><h2 id="who"></h2><p id="how"></p><div class="two"><button type="button" class="yes" id="again">Play again</button><button type="button" id="keep">Keep looking at scores</button></div></div><div id="fall" aria-hidden="true"></div></dialog>
+<script type="module" src="/assets/score.js"></script>
+<script type="module" src="/assets/menu.js"></script>
+</body>
+</html>
