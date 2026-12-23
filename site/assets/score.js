@@ -1,5 +1,6 @@
 import SC from'./scene.js';
 import{cl}from'./landscape.js';
+import{readGame}from'./saved.js';
 const $=i=>document.getElementById(i),KEY='blitz',COL={blue:'#3d9bf0',yellow:'#fdd835',green:'#5cbf62',orange:'#ff7540'},NAMES=Object.keys(COL);
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 const PLUS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',MINUS='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
@@ -8,10 +9,7 @@ const sg=(n,plus)=>(n<0?'−':plus&&n>0?'+':'')+Math.abs(n);
 const blank=()=>({players:[],score:75,rounds:[],undo:[],partial:[]});
 const nextId=()=>Math.max(0,...G.players.map(p=>p.id))+1;
 const mk=(name='')=>({id:nextId(),name,currentScore:0,color:NAMES[G.players.length?(NAMES.indexOf(G.players.at(-1).color)+1)%4:0],allScores:[],lastRecordedRound:0});
-// same saved format as the current site, so games in progress carry over
-function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}G=blank();
-if(raw)try{const d=JSON.parse(raw);G={...G,...d,partial:d.partial||[]};G.score=parseInt(G.score)||75;G.players=(d.players||[]).map((p,i)=>({id:p.id??i+1,name:p.name||'',currentScore:parseInt(p.currentScore)||0,color:COL[p.color]?p.color:NAMES[i%4],allScores:p.allScores||[],lastRecordedRound:p.lastRecordedRound||0}))}catch(e){G=blank()}
-if(!G.players.length)G.players.push(mk())}
+function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}G=readGame(raw)||blank();if(!G.players.length)G.players.push(mk())}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
 const top=()=>Math.max(...G.players.map(p=>p.currentScore)),any=()=>G.players.some(p=>p.currentScore!==0||p.allScores.length),leaders=()=>any()?G.players.filter(p=>p.currentScore===top()):[];
 function closeRound(){for(const p of G.players)if(!G.partial.some(x=>x.id===p.id))G.partial.push({id:p.id,round:++p.lastRecordedRound,score:p.currentScore,n:0});G.rounds.push({players:G.partial});G.partial=[];return checkWin()}
@@ -37,7 +35,8 @@ function card(p){const n=el(`<li class="p"><button type="button" class="nm"><b><
 <form class="e"><button type="button" class="mi">${MINUS}</button><input type="tel" class="pt" placeholder="Points" autocomplete="off" maxlength="5"><button class="pl">${PLUS}</button></form>
 <div class="hs" hidden></div><button type="button" class="cut">Remove</button></li>`),q=s=>n.querySelector(s),pt=q('.pt'),nm=q('.ed input');
 p.edit=!p.name;nm.value=p.name;
-const take=s=>{const v=Math.abs(parseInt(pt.value.replace(/[^\d]/g,''))||0)*s;pt.value='';score(p,v)};
+const take=s=>{const n=parseInt(pt.value.replace(/−/g,'-').replace(/[^\d-]/g,''))||0,v=s<0?-Math.abs(n):n; // a typed minus takes points away too
+pt.value='';score(p,v)};
 const done=()=>{p.name=nm.value.trim()||'Player '+(G.players.indexOf(p)+1);nm.value=p.name;p.edit=false;sync()};
 for(const b of n.querySelectorAll('.e button'))b.addEventListener('pointerdown',e=>e.preventDefault());
 q('.mi').onclick=()=>take(-1);q('.e').onsubmit=e=>{e.preventDefault();if(!pt.value)return pt.focus();take(1);const all=[...document.querySelectorAll('.pt')],i=all.indexOf(pt);if(document.activeElement===pt)all[(i+1)%all.length].focus()};

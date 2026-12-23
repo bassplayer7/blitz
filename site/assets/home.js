@@ -1,4 +1,7 @@
 import{root,still as paused,onMotion,cl,ss,mixo,SKY,landscape}from'./landscape.js';
+import{readGame}from'./saved.js';
+// The score tracker used to live at this address. Opening the installed app with a game under way goes straight to it.
+if(location.pathname==='/'&&!document.referrer&&history.length<2&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches))try{if(readGame(localStorage.getItem('blitz'))?.players.some(p=>p.allScores.length))location.replace('/score/')}catch(e){}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // each post gets its own small landscape, drawn from its title
 const PAL=[['#8fbccb','#f9e3bd','#fff3cf','#8fa9a0','#4d7263','#1f3a31'],['#e9b487','#fbe6c4','#fff6dc','#b08a78','#6a5f5c','#26302f'],['#6d8fb0','#f3cfb4','#ffe9c9','#7f8ba0','#48596b','#1c2b33'],['#a9c9b8','#f4efcf','#fffbe2','#86a68f','#4b7257','#1d382b']];

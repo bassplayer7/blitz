@@ -109,7 +109,9 @@ footer p{margin:0;width:max-content;padding:6px 26px;background:#1b2325;color:#e
 .app{min-height:270px}.app:first-child{padding-right:60px}.app:last-child{margin-left:0;padding-left:60px}.fan{height:150px;margin-left:30%}}
 @media(max-width:1040px){#me{text-shadow:0 0 .3em #fff0d6,0 0 .6em #fff0d6,0 0 .9em #fff0d6}}
 @media(max-width:520px){.meta{gap:4px 14px}.meta span,.meta time,.meta a{gap:5px}.pair{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.js .face mark,.face summary svg{transition:none}h1 i,#me{animation:none}}
+/* no movement: by the system setting, or by the button in the menu */
+@media(prefers-reduced-motion:reduce){:root:not(.moves) .face mark,:root:not(.moves) .face summary svg{transition:none}:root:not(.moves) h1 i,:root:not(.moves) #me{animation:none}}
+.still .face mark,.still .face summary svg{transition:none}.still h1 i,.still #me{animation:none}
 .empty{position:relative;z-index:3;max-width:680px;margin:0 auto 12vh;padding:26px 30px;background:#181d1e;font:340 22px/1.5 Newsreader,Georgia,serif}
 .pager{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:12px;max-width:1240px;margin:0 auto 6vh;padding:0 4vw}
 .pager a{background:#0a0d0e;color:var(--pale);padding:0 28px;line-height:54px;font-weight:700;text-decoration:none;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}

@@ -13,7 +13,8 @@ have() { [ "$APPLY" = --apply ] && "$@" >/dev/null 2>&1; }
 # LEGACY ignores any billing/quota_project left in this machine's gcloud settings
 G() { gcloud --project "$PROJECT" --billing-project LEGACY --quiet "$@"; }
 
-run G services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com storage.googleapis.com
+# Hosting is here, not only in main.tf, because the plan has to read the existing site before it can turn anything on
+run G services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com storage.googleapis.com firebasehosting.googleapis.com
 
 have G storage buckets describe "gs://$BUCKET" || run G storage buckets create "gs://$BUCKET" --location=us-central1 --uniform-bucket-level-access --public-access-prevention
 run G storage buckets update "gs://$BUCKET" --versioning

@@ -53,9 +53,9 @@ ${extra}<meta name="theme-color" content="#7aa5b6">
 <link rel="icon" href="/icons/favicon.png">
 <link rel="apple-touch-icon" href="/icons/icon-300.png">
 <link rel="manifest" href="/manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${esc(FONTS)}">
+<link rel="stylesheet" crossorigin href="${esc(FONTS)}">
 <link rel="stylesheet" href="/assets/home.css">
 <link rel="stylesheet" href="/assets/menu.css">
 ${data?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...data}).replace(/</g,'\\u003c')}</script>\n`:''}</head>

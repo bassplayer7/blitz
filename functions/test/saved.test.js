@@ -1,0 +1,16 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{readGame,readBreak}from'../../site/assets/saved.js';
+const p=(id,name,currentScore,more={})=>({id,name,currentScore,color:'blue',allScores:[{round:currentScore,total:currentScore}],lastRecordedRound:1,...more});
+test('a game saved by the old site loads',()=>{const g=readGame(JSON.stringify({players:[p(0,'Ann',10),p(2,'Bob','12')],score:'100',rounds:[{players:[{id:0},{id:2}]}],undo:[0,2]}));
+  assert.deepEqual(g.players.map(x=>[x.id,x.name,x.currentScore]),[[0,'Ann',10],[2,'Bob',12]]);assert.equal(g.score,100);assert.deepEqual(g.undo,[0,2]);assert.deepEqual(g.partial,[]);assert.equal(g.rounds.length,1)});
+test('players who share an id are told apart and keep their scores',()=>{const g=readGame(JSON.stringify({players:[p(2,'Alice',5),p(2,'Bob',7),p(4,'Cara',9)],score:75,rounds:[{players:[{id:2},{id:2},{id:4}]}],undo:[2,2,4],partial:[{id:2}]}));
+  assert.equal(new Set(g.players.map(x=>x.id)).size,3);assert.deepEqual(g.players.map(x=>[x.name,x.currentScore]),[['Alice',5],['Bob',7],['Cara',9]]);
+  assert.deepEqual(g.undo,[]);assert.deepEqual(g.partial,[]);assert.deepEqual(g.rounds,[{players:[{id:4}]}])});
+test('missing ids and odd values are filled in',()=>{const g=readGame(JSON.stringify({players:[p(undefined,'A',1),p(1,'B',2,{color:'pink',allScores:null}),p(null,'C','x')]}));
+  assert.equal(new Set(g.players.map(x=>x.id)).size,3);assert.equal(g.players[1].color,'yellow');assert.deepEqual(g.players[1].allScores,[]);assert.equal(g.players[2].currentScore,0);assert.equal(g.score,75)});
+test('when a player last scored survives a reload',()=>assert.equal(readGame(JSON.stringify({players:[p(1,'A',1,{at:123})]})).players[0].at,123));
+test('nothing usable is not a game',()=>{for(const x of[null,'','{','null','[]','{}','{"players":[]}','5'])assert.equal(readGame(x),null)});
+const now=Date.UTC(2026,0,1,12),old=(more={})=>JSON.stringify({breakLimit:'60',rounds:[{dur:60},{dur:12}],transientBreak:22,roundTimestamp:new Date(now-6e4),...more});
+test('a break saved by the old site comes back paused',()=>assert.deepEqual(readBreak(old(),now),{limit:60,rounds:[{dur:60},{dur:12}],left:22,paused:true,end:0}));
+test('a running break carries on, even past its end',()=>{assert.equal(readBreak(old({end:now+9500}),now).left,10);assert.equal(readBreak(old({end:now-5000}),now).left,-5);assert.equal(readBreak(old({end:now-7e5}),now).end,0)});
+test('an old or unusable break is forgotten, but its length is kept',()=>{assert.deepEqual(readBreak(old({roundTimestamp:new Date(now-5e7)}),now),{limit:60,rounds:[],left:60,paused:false,end:0});for(const x of[null,'{','null','{}'])assert.equal(readBreak(x,now).left,90)});

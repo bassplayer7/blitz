@@ -11,7 +11,7 @@ export function inline(src){
   const hold=[],keep=h=>`\u0000${hold.push(h)-1}\u0000`;
   let s=String(src).replace(/\u0000/g,'');
   s=s.replace(/`([^`]+)`/g,(_,c)=>keep(`<code>${esc(c)}</code>`));
-  s=s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,t,u)=>keep(`<a href="${esc(safeUrl(u,'A link'))}">`)+t+keep('</a>'));
+  s=s.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g,(_,t,u)=>keep(`<a href="${esc(safeUrl(u,'A link'))}">`)+t+keep('</a>'));
   s=s.replace(/(?<![\w:]):([a-z]+):(?![\w:])/g,(m,k)=>Object.hasOwn(ICONS,k)?keep(icon(k)):fail(`There is no icon named "${k}". Icons: ${Object.keys(ICONS).join(', ')}`));
   s=esc(s)
     .replace(/==(\S(?:.*?\S)?)==/g,'<mark>$1</mark>')

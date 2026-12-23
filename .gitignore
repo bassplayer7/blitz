@@ -23,3 +23,6 @@ yarn-error.log*
 infra/.terraform/
 infra/.build/
 *.tfstate*
+
+# Review notes
+.code-reviews/

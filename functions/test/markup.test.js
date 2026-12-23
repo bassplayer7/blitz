@@ -17,3 +17,4 @@ test('mistakes get a clear message',()=>{
   assert.throws(()=>render('## Title first'),/plain paragraph/);assert.throws(()=>render('  \n'),/empty/);assert.throws(()=>h('::: tip\nx'),/missing its closing/);assert.throws(()=>h('::: banana\nx\n:::'),/no block named "banana"/);
   assert.throws(()=>h(':nope: hi'),/no icon named "nope"/);assert.throws(()=>h(':constructor: hi'),/no icon/);assert.throws(()=>h('::: constructor\nx\n:::'),/no block/);assert.throws(()=>render('word '.repeat(MAX_WORDS+5)),/cut at least 5/)});
 test('read time',()=>{assert.equal(readTime(57),'15 sec read');assert.equal(readTime(180),'45 sec read');assert.equal(readTime(230),'1 min read')});
+test('a link can have brackets in its address',()=>{assert.equal(render('See [Foo](https://x.co/Foo_(bar)) now.').html,'<p>See <a href="https://x.co/Foo_(bar)">Foo</a> now.</p>');assert.equal(render('See ([Foo](https://x.co/a)).').html,'<p>See (<a href="https://x.co/a">Foo</a>).</p>')});

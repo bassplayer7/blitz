@@ -1,6 +1,6 @@
 // Shows the break in progress on the Timer button, so it stays in view on every other page.
 // moving quickly between pages cuts the page change short, which is fine
-for(const n of['pageswap','pagereveal'])addEventListener(n,e=>{const v=e.viewTransition;if(v)for(const k of['ready','finished'])v[k].catch(()=>{})});
+for(const n of['pageswap','pagereveal'])addEventListener(n,e=>{const v=e.viewTransition;if(v&&document.documentElement.classList.contains('still'))v.skipTransition();if(v)for(const k of['ready','finished'])v[k].catch(()=>{})});
 const link=document.querySelector('#menu a[href="/lift"]');
 if(link&&!link.hasAttribute('aria-current')){
   let out=null;

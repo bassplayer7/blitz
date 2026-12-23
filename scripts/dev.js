@@ -2,7 +2,7 @@
 // Serves site/ the way firebase.json tells Hosting to, so headers, clean URLs and rewrites match.
 import{createServer}from'node:http';
 import{readFile}from'node:fs/promises';
-import{extname,join,normalize}from'node:path';
+import{extname,join,resolve}from'node:path';
 import{fileURLToPath}from'node:url';
 import{app}from'../functions/lib/app.js';
 import{memoryStore}from'../functions/lib/store.js';
@@ -16,11 +16,12 @@ export const DEV_KEY='local-development-key-not-a-secret-0000';
 export async function start(port=0,{store=memoryStore(process.env.EMPTY?[]:[...many(+process.env.MANY||0),...samples]),key=DEV_KEY}={}){
   await store.ready;const handle=app({store,key:()=>key});
   const srv=createServer(async(req,res)=>{try{
+    if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host||'')){res.writeHead(403);return res.end()} // only this machine, by name
     const url=new URL(req.url,'http://x'),path=decodeURIComponent(url.pathname);
     for(const h of conf.headers)if(glob(h.source).test(path))for(const{key:k,value}of h.headers)res.setHeader(k,value);
     const go=conf.redirects.find(r=>glob(r.source).test(path));if(go){res.writeHead(go.type,{Location:go.destination});return res.end()}
-    for(const f of[path,path+'.html',join(path,'index.html')]){if(normalize(f).includes('..')||f.endsWith('/'))continue;
-      const b=await readFile(join(root,f)).catch(()=>null);if(!b)continue;if(f===join(path,'index.html')&&!path.endsWith('/')){res.writeHead(301,{Location:path+'/'});return res.end()}
+    for(const f of[path,path+'.html',join(path,'index.html')]){const file=resolve(root,'.'+f);if(!file.startsWith(root)||f.endsWith('/'))continue; // nothing outside site/
+      const b=await readFile(file).catch(()=>null);if(!b)continue;if(f===join(path,'index.html')&&!path.endsWith('/')){res.writeHead(301,{Location:path+'/'});return res.end()}
       res.setHeader('Content-Type',TYPE[extname(f)]||'application/octet-stream');return res.end(b)}
     if(!conf.rewrites.some(r=>glob(r.source).test(path))){res.writeHead(404,{'Content-Type':TYPE['.html']});return res.end(await readFile(join(root,'404.html')))}
     // the small part of Express that Cloud Functions provides

@@ -42,3 +42,10 @@ test('every post has a lasting page of its own, and a list and sitemap that reac
     const[c,n]=await read('/posts/hidden');assert.equal(c,404);assert.match(n,/noindex/)}finally{s.close()}});
 test('Claude can reach posts older than the first 50',async()=>{const r=await call('list_posts',{limit:2,skip:1});assert.equal(r.v.length,2);assert.equal(r.v[0].id,(await store.all())[1].id)});
 test('a post title cannot break out of the page data',()=>{const h=postPage({post:{id:'a',title:'</script><b>',date:'2026-01-01',tone:0,body:'Hi.'}});assert.doesNotMatch(h,/<\/script><b>/)});
+test('the local server stays inside site/ and answers only to this machine',async()=>{const{request}=await import('node:http');
+  const ask=(path,host)=>new Promise((ok,no)=>request({port:srv.address().port,host:'127.0.0.1',path,headers:host?{host}:{}},r=>{r.resume();ok(r.statusCode)}).on('error',no).end());
+  for(const p of['/..%2fREADME.md','/..%2f.firebaserc','/assets/..%2f..%2fREADME.md','/%2e%2e%2fREADME.md'])assert.equal(await ask(p),404,p);
+  assert.equal(await ask('/assets/motion.js'),200);assert.equal(await ask('/assets/motion.js','evil.example'),403)});
+test('changes and refused sign-ins are logged, without the key or the text',async t=>{const lines=[];t.mock.method(console,'log',l=>lines.push(l));
+  await call('create_post',{title:'Logged',body:'Private words.'});await call('take_down_post',{id:'logged'});await fetch(base+'/mcp',{method:'POST',headers:{Authorization:'Bearer wrong-key-value'}});
+  const all=lines.join('\n');assert.match(all,/create_post.*logged/);assert.match(all,/take_down_post.*logged/);assert.match(all,/refused/);assert.doesNotMatch(all,/Private words|wrong-key|not-a-secret/)});

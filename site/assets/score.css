@@ -75,6 +75,8 @@ dialog::backdrop{background:#050708b8}
 @media(max-width:760px){main{padding-top:20px}#head{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:12px}h1{margin-bottom:12px}dl{gap:6px 26px}dd{font-size:26px}#climb{height:124px}#players{gap:10px;grid-template-columns:minmax(0,1fr)}
 .p{padding:10px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.p>.ed,.p>.e,.p>.hs{grid-column:1/-1}.tot{font-size:68px;margin:0 14px 8px 0;flex-direction:row-reverse}.tot i{font-size:24px}.ed{order:-1}
 #bar button{flex:1 1 40%;justify-content:center;padding:0 12px}#bar label{margin:0;flex:1 1 100%;justify-content:space-between;padding-left:20px}#info{grid-template-columns:minmax(0,1fr);margin-top:34vh}}
-@media(prefers-reduced-motion:reduce){#climb g,.cut{transition:none}.tot i.on{animation-timing-function:steps(1)}#fall{display:none}}
+/* no movement: by the system setting, or by the button in the menu */
+@media(prefers-reduced-motion:reduce){:root:not(.moves) #climb g,:root:not(.moves) .cut{transition:none}:root:not(.moves) .tot i.on{animation-timing-function:steps(1)}:root:not(.moves) #fall{display:none}}
+.still #climb g,.still .cut{transition:none}.still .tot i.on{animation-timing-function:steps(1)}.still #fall{display:none}
 
 dl{text-shadow:0 0 .5em var(--halo),0 0 .9em var(--halo)}
