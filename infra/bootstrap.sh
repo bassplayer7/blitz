@@ -37,7 +37,7 @@ run G iam service-accounts add-iam-policy-binding "$DEPLOY" --role=roles/iam.wor
 
 run G storage buckets add-iam-policy-binding "gs://$BUCKET" --role=roles/storage.objectViewer --member="serviceAccount:$PLAN"
 run G storage buckets add-iam-policy-binding "gs://$BUCKET" --role=roles/storage.objectAdmin --member="serviceAccount:$DEPLOY"
-for r in viewer iam.securityReviewer serviceusage.serviceUsageConsumer; do
+for r in viewer iam.securityReviewer serviceusage.serviceUsageConsumer firebaserules.viewer; do
   run G projects add-iam-policy-binding "$PROJECT" --condition=None --role="roles/$r" --member="serviceAccount:$PLAN"
 done
 for r in viewer serviceusage.serviceUsageAdmin datastore.owner secretmanager.admin iam.serviceAccountAdmin iam.serviceAccountUser storage.admin cloudfunctions.admin run.admin firebasehosting.admin firebaserules.admin; do
