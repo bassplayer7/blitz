@@ -22,7 +22,7 @@ if(tree<.5){const float C=2.6;vec2 g=a.xz+2.*floor(cam.xz/C/2.);vec2 q=(g+(vec2(
 else{const float C=2.9;vec2 g=vec2(gl_InstanceID%76-38,gl_InstanceID/76)+floor(cam.xz/C);vec2 q=(g+(vec2(h1(g+71.),h1(g+233.))-.5)*.95)*C;
 float d=abs(q.x-path(q.y)),y=hill(q),k=h1(g+17.);
 float on=step(.40,ns(q*.045+7.)+k*.22-smoothstep(13.,24.,y)*.6)*step(8.5+k*5.,d)*step(.22,k);
-vec2 e=vec2(q.x-path(q.y),q.y);on*=step(1.,length((e-vec2(6.,51.))/vec2(6.5,6.)))*step(1.,length((e-vec2(16.,62.))/vec2(8.5,8.)));
+vec2 e=vec2(q.x-path(q.y),q.y);on*=step(1.,length((e-vec2(6.,51.))/vec2(6.5,6.)))*step(1.,length((e-vec2(19.,72.))/vec2(6.,13.)));
 float sz=(1.7+2.6*h1(g+5.))*on,t=k*6.28;vec2 w=mat2(cos(t),sin(t),-sin(t),cos(t))*a.xz;
 P=vec3(q.x,y-.5,q.y)+vec3(w.x,a.y,w.y)*sz*vec3(.9,1.15,.9);tip=a.y;}
 vec3 v=R*(P-cam);

@@ -101,7 +101,7 @@ MESH.sign=truck().box('#6b4a2f',.62,.74,0,1.75,-.06,.06,true).box('#7d5836',-.95
 const CAST=[['stag','doe'],['fox'],['doe','doe'],['fox']],GAP=38,FIRST=94;
 const HOW={doe:{v:.66,walk:21,rest:7},stag:{v:.66,walk:21,rest:7},fox:{v:.95,walk:26,rest:3.5}};
 // how far a leg swings and how much of each stride the foot is on the ground
-const HEAD=50,ROUND=150,GAIT={doe:[.8,.36,.62],stag:[.8,.36,.62],bear:[.66,.36,.66],fox:[.34,.5,.5],dog:[.36,.5,.5],hiker:[.74,.36,.6]};
+const HEAD=50,ROUND=110,GAIT={doe:[.8,.36,.62],stag:[.8,.36,.62],bear:[.66,.36,.66],fox:[.34,.5,.5],dog:[.36,.5,.5],hiker:[.74,.36,.6]};
 const PARTY=[['#e8622c','#2f8fd0','dog'],['#f0c02e','#3f9a78'],['#46a0d8','#d0453f']],BEAT=150;
 const homes=new Map();
 function home(m){let g=homes.get(m);if(g)return g;if(homes.size>40)homes.clear();
@@ -116,22 +116,21 @@ const pace=(d,mesh,size)=>{const[leg,amp,duty]=GAIT[mesh];return d/(2*leg*size*M
 
 // a journey from 0 to 1 between two moments, easing off and on. go is how fast, 0 to 1
 const mv=(u,a,b,e=.9)=>{const n=b-a,x=cl(u-a,0,n),d=x<e?x*x/2/e:x<n-e?x-e/2:n-e-(n-x)**2/2/e;return{f:d/(n-e),go:u<=a||u>=b?0:cl(Math.min(x,n-x)/e)}};
-const swing=(a,b,f)=>a+(mod(b-a+Math.PI,TAU)-Math.PI)*f,put=(mesh,x,z,h,size=1)=>{const c=Math.cos(h),s=Math.sin(h),g=(a,b)=>ground(x+a*c+b*s,z+b*c-a*s),l=[g(-.9,1.4),g(.9,1.4),g(-.9,-1.4),g(.9,-1.4)];return{mesh,x,y:(l[0]+l[1]+l[2]+l[3])/4,z,h,size,tilt:(l[0]+l[1]-l[2]-l[3])/5.6,roll:Math.atan((l[1]+l[3]-l[0]-l[2])/3.6)}};
-let lot;const MEADOW=[trail(63)+14,63],CROSS=[trail(77)+2.8,77],TRIP=Math.hypot(CROSS[0]-MEADOW[0],CROSS[1]-MEADOW[1]),WAY=Math.atan2(CROSS[0]-MEADOW[0],CROSS[1]-MEADOW[1]);
-// Every ROUND seconds the bear comes down to the trail. The hikers see it, run back to the trailhead, and wait until it has gone.
-function bear(u,t,add){const inn=mv(u<100?u:u-ROUND,-10,16),out=mv(u,36,60),loop=u>=62&&u<138,a=amble(u-62,29,9),D=56,th=loop?a.d/D*TAU:0,R=3; // one slow lap of the meadow
-const f=u<100?inn.f-out.f:inn.f,x0=MEADOW[0]+(1-Math.cos(th))*R,z0=MEADOW[1]+Math.sin(th)*R,x=x0+(CROSS[0]-MEADOW[0])*f,z=z0+(CROSS[1]-MEADOW[1])*f;
-let h=loop?th:u>=138?swing(0,WAY,ss((u-138)/2)):u<34?WAY:u<60?swing(WAY,WAY+3.1,ss((u-34)/2)):swing(WAY+3.1,0,ss((u-60)/2));
-const go=loop?a.go:Math.max(inn.go,out.go,(u>34&&u<36||u>60&&u<62||u>138&&u<140)?.6:0),d=loop?a.d/D*TAU*R:(f+(out.f>0?2*out.f:0))*TRIP+u*.25,S=1.3,e=.8,sx=Math.sin(h)*e,cz=Math.cos(h)*e,gf=ground(x+sx,z+cz),gb=ground(x-sx,z-cz),calm=loop?a.calm:u>16&&u<34?ss((u-17)/1.5)*ss((33.5-u)/1.2):0;
-const phase=pace(d,'bear',S),w=go*Math.sin(phase); // it lumbers: the weight rolls from side to side, and the low head swings the other way
-add('bear',{x,y:(gf+gb)/2,z,h,tilt:cl((gf-gb)/(2*e),-.2,.2),roll:-.05*w,size:S,phase,go,dip:.14*go*(1+.2*Math.sin(phase*2))+.36*calm*(.75+.25*Math.sin(t*.6)),look:-.16*w+calm*Math.sin(t*.8)*.5})}
-function walkers(u,t,add){const a=mv(u,0,15),run=mv(u,16.1,19.8,.4),b=mv(u,60,95),c=mv(u,103,138),far=12,up=28,z0=HEAD+a.f*far-run.f*far+(b.f-c.f)*up;
-PARTY[0].forEach((who,i)=>{const dog=who==='dog',late=i*.12,q=u-late,turn=ss((q-15.2)/.7)-ss((q-20.4)/.9)+ss((q-100.5)/1.6)-ss((q-146)/1.8),z=z0-(dog?.7:i*1.5),x=tread(z)+(dog?.95:i?-.22:.22),go=Math.max(a.go,b.go,c.go,run.go);
-const h=Math.atan2(tread(z+.5)-tread(z-.5),1)+turn*Math.PI,k=dog?'dog':'hiker',d=(a.f*far+(b.f+c.f)*up)+run.f*far*.6,scared=u>15&&u<58?1:0;
-add(k,{x,y:ground(x,z)+run.go*.1*Math.abs(Math.sin(run.f*24+i)),z,h,size:dog?1:.97+.07*(i&1),phase:pace(d,k,1)+i*1.3,go:go+(run.go>0?run.go*(dog?.5:1.25):0),duty:run.go>0?.4:undefined,lean:run.go*.24,dip:0,look:go?(run.go?0:Math.sin(t*.35+i*2)*.25):scared?.35+Math.sin(t*1.1+i)*.15:Math.sin(t*.7+i)*.7,tint:dog?null:rgb(who)})})}
+const put=(mesh,x,z,h,size=1)=>{const c=Math.cos(h),s=Math.sin(h),g=(a,b)=>ground(x+a*c+b*s,z+b*c-a*s),l=[g(-.9,1.4),g(.9,1.4),g(-.9,-1.4),g(.9,-1.4)];return{mesh,x,y:(l[0]+l[1]+l[2]+l[3])/4,z,h,size,tilt:(l[0]+l[1]-l[2]-l[3])/5.6,roll:Math.atan((l[1]+l[3]-l[0]-l[2])/3.6)}};
+let lot,den;
+// The bear keeps to its own meadow, up the slope and well away from the trail. One slow lap, with stops to graze.
+function bear(t,add){if(!den){const pts=[];let len=0;for(let i=0;i<=80;i++){const a=i/80*TAU,z=72-Math.cos(a)*9,q=[trail(z)+19-Math.sin(a)*2.5,z];if(i)len+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);pts.push([...q,len])}den={pts,len}}
+const a=amble(t,24,9),s=a.d*.55,S=1.3,[x,z]=along(den,s),n=along(den,s+.9),b=along(den,s-.9),h=Math.atan2(n[0]-b[0],n[1]-b[1]),e=.8,sx=Math.sin(h)*e,cz=Math.cos(h)*e,gf=ground(x+sx,z+cz),gb=ground(x-sx,z-cz);
+const phase=pace(s,'bear',S),w=a.go*Math.sin(phase); // it lumbers: the weight rolls from side to side, and the low head swings the other way
+add('bear',{x,y:(gf+gb)/2,z,h,tilt:cl((gf-gb)/(2*e),-.2,.2),roll:-.05*w,size:S,phase,go:a.go,dip:.14*a.go*(1+.2*Math.sin(phase*2))+.36*a.calm*(.75+.25*Math.sin(t*.6)),look:-.16*w+a.calm*Math.sin(t*.8)*.5})}
+// The first hikers set out from the trailhead, walk up the trail and come back
+function walkers(u,t,add){const out=mv(u,8,43),back=mv(u,53,88),up=28,z0=HEAD+(out.f-back.f)*up,go=Math.max(out.go,back.go);
+PARTY[0].forEach((who,i)=>{const dog=who==='dog',q=u-i*.12,turn=ss((q-50.5)/1.6)-ss((q-95)/1.8),z=z0-(dog?.7:i*1.5),x=tread(z)+(dog?.95:i?-.22:.22),h=Math.atan2(tread(z+.5)-tread(z-.5),1)+turn*Math.PI,k=dog?'dog':'hiker';
+add(k,{x,y:ground(x,z),z,h,size:dog?1:.97+.07*(i&1),phase:pace((out.f+back.f)*up,k,1)+i*1.3,go,dip:0,look:go?Math.sin(t*.35+i*2)*.25:Math.sin(t*.7+i)*.7,tint:dog?null:rgb(who)})})}
 
 export function cast(t,cam,night,add){
-if(cam<HEAD+40){const u=mod(t,ROUND);lot||=[put('runner',tread(51)+4.6,51.6,-2.25),put('jeep',tread(51)+9,51.9,-2.4),put('sign',tread(54)-1.9,54,Math.PI+.25)];for(const{mesh,...w}of lot)add(mesh,w);bear(u,t,add);walkers(u,t,add)}
+if(cam<HEAD+40){const u=mod(t,ROUND);lot||=[put('runner',tread(51)+4.6,51.6,-2.25),put('jeep',tread(51)+9,51.9,-2.4),put('sign',tread(54)-1.9,54,Math.PI+.25)];for(const{mesh,...w}of lot)add(mesh,w);walkers(u,t,add)}
+if(cam<82)bear(t,add);
 // animals
 const m0=Math.floor((cam-FIRST-14)/GAP);for(let m=m0;m<m0+3;m++){const G=home(m);G.who.forEach((g,i)=>{ // the second one follows the first, a moment behind
 const a=amble(t+G.seed-i*1.3,g.walk,g.rest),s=a.d*g.v-i*2.7,[x,z]=along(G,s),n=along(G,s+.6),b=along(G,s-.6),h=Math.atan2(n[0]-b[0],n[1]-b[1]),e=.45*g.size,sx=Math.sin(h)*e,cz=Math.cos(h)*e,gf=ground(x+sx,z+cz),gb=ground(x-sx,z-cz);
@@ -151,7 +150,7 @@ const s0=Math.floor((cam-20)/170);for(let s=s0;s<s0+1;s++){const z0=92+s*170,a=t
 
 const VS=`#version 300 es
 precision highp float;
-in vec3 a;in vec4 j,c;uniform vec3 cam,pos,tint;uniform mat3 R;uniform vec2 pr;uniform float hz,head,size,tilt,roll,phase,go,dip,look,flap,lift,amp,duty,lean;out vec3 P;out vec4 col;
+in vec3 a;in vec4 j,c;uniform vec3 cam,pos,tint;uniform mat3 R;uniform vec2 pr;uniform float hz,head,size,tilt,roll,phase,go,dip,look,flap,lift,amp,duty;out vec3 P;out vec4 col;
 vec2 turn(vec2 v,float t){float s=sin(t),k=cos(t);return vec2(v.x*k+v.y*s,v.y*k-v.x*s);} // v is (up, forward)
 void main(){vec3 p=a;float k=c.w;
 if(k>.5&&k<1.5){float s=fract(phase/6.2832+j.w),w=max(0.,(s-duty)/(1.-duty)),an=s<duty?1.-2.*s/duty:-1.+2.*w*w*(3.-2.*w);
@@ -161,7 +160,7 @@ else if(k>1.5&&k<2.5){if(p.y<=j.z+.001)p.yz=vec2(j.z,j.y)+turn(p.yz-vec2(j.z,j.y
 else if(k>2.5&&k<3.5){p.yz=j.xy+turn(p.yz-j.xy,-1.75*dip+.05*go*sin(phase*2.));vec2 q=vec2(p.x,p.z-j.y);p.xz=vec2(0.,j.y)+vec2(q.x*cos(look)+q.y*sin(look),q.y*cos(look)-q.x*sin(look));}
 else if(k>3.5&&k<4.5){float sd=sign(p.x),x=abs(p.x)-j.x,w=lift+flap*sin(phase),e=flap*.8*sin(phase-1.1)-.1,in1=min(x,j.z-j.x),o=max(0.,x-(j.z-j.x));
 p.x=sd*(j.x+cos(w)*in1+cos(w+e)*o);p.y+=sin(w)*in1+sin(w+e)*o;}
-p.z+=p.y*lean;p.y+=go*(.014*cos(phase*2.)-.014);p.x+=go*.012*sin(phase);p*=size;
+p.y+=go*(.014*cos(phase*2.)-.014);p.x+=go*.012*sin(phase);p*=size;
 p.xy=vec2(p.x*cos(roll)-p.y*sin(roll),p.y*cos(roll)+p.x*sin(roll));p.y+=p.z*tilt;
 P=pos+vec3(p.x*cos(head)+p.z*sin(head),p.y,p.z*cos(head)-p.x*sin(head));
 col=vec4(c.r<0.?tint:c.rgb,step(4.5,k));
@@ -185,5 +184,5 @@ gl.bindVertexArray(null);
 return(set,cam,night,t,still)=>{gl.useProgram(pg);set(U);
 cast(t%864000,cam,night,(k,w)=>{if(still)w.go=0; // stands where it is
 if(w.z<cam-1||w.z>cam+140)return;const m=mesh[k],f=(n,v=0)=>gl.uniform1f(U(n),v);
-gl.uniform3f(U('pos'),w.x,w.y,w.z);gl.uniform3fv(U('tint'),w.tint||[1,1,1]);f('head',w.h);f('size',w.size);f('phase',(w.phase||0)%TAU);f('fade',w.fade??1);f('amp',GAIT[k]?.[1]);f('duty',w.duty??GAIT[k]?.[2]??.6);for(const n of['lean','tilt','roll','go','dip','look','flap','lift'])f(n,w[n]);
+gl.uniform3f(U('pos'),w.x,w.y,w.z);gl.uniform3fv(U('tint'),w.tint||[1,1,1]);f('head',w.h);f('size',w.size);f('phase',(w.phase||0)%TAU);f('fade',w.fade??1);f('amp',GAIT[k]?.[1]);f('duty',GAIT[k]?.[2]??.6);for(const n of['tilt','roll','go','dip','look','flap','lift'])f(n,w[n]);
 gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)});gl.bindVertexArray(null)}}
