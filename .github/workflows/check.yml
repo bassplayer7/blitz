@@ -1,0 +1,50 @@
+name: Check
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm, cache-dependency-path: functions/package-lock.json }
+      - run: npm ci
+        working-directory: functions
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 25 }
+      - run: npm run test:firestore
+        working-directory: functions
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: functions
+  plan:
+    # Pull requests from forks and Dependabot cannot sign in to Google, so they get the tests only
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run: { working-directory: infra }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with: { tofu_version: 1.13.2, tofu_wrapper: false }
+      - run: tofu fmt -check
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/155957441702/locations/global/workloadIdentityPools/github/providers/github
+          service_account: site-plan@jessemaxwell-app.iam.gserviceaccount.com
+      - run: tofu init -input=false -lockfile=readonly
+      - run: tofu validate
+      - name: Plan
+        run: |
+          set -o pipefail
+          tofu plan -input=false -lock=false -no-color | tee plan.txt
+          { echo '```'; tail -c 60000 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

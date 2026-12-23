@@ -1,11 +1,90 @@
 {
   "hosting": {
-    "public": "./dist",
+    "public": "site",
+    "ignore": [
+      "**/.*"
+    ],
+    "cleanUrls": true,
     "rewrites": [
       {
+        "source": "/",
+        "run": {
+          "serviceId": "site",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/page/*",
+        "run": {
+          "serviceId": "site",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/mcp",
+        "run": {
+          "serviceId": "site",
+          "region": "us-central1"
+        }
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/score/credits",
+        "destination": "/score/",
+        "type": 301
+      },
+      {
+        "source": "/score/credits.html",
+        "destination": "/score/",
+        "type": 301
+      }
+    ],
+    "headers": [
+      {
         "source": "**",
-        "destination": "/index.html"
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      },
+      {
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
   }
 }

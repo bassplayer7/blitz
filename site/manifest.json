@@ -1,0 +1,15 @@
+{
+  "name": "Jesse Maxwell",
+  "short_name": "Jesse Maxwell",
+  "lang": "en-US",
+  "description": "Short posts about AI, a card game score tracker and a weight lifting timer.",
+  "icons": [
+    { "src": "/icons/icon-300.png", "type": "image/png", "sizes": "300x300" },
+    { "src": "/icons/icon-600.png", "type": "image/png", "sizes": "600x600" }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0d0e",
+  "theme_color": "#0a0d0e"
+}

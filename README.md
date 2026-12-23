@@ -1,11 +1,40 @@
-# JesseMaxwell.com Code
+# jessemaxwell.com
 
-> This is the code for apps built by Jesse Maxwell. That's me. I say "apps" because there are two. One was built with KnockoutJS (/blitz) and everything else was built more recently using VueJS.
+Short posts about AI, a card game score tracker (`/score/`) and a weight lifting timer (`/lift`). Posts are written by talking to Claude, which publishes them through the site's own MCP server.
 
-## Build Setup
+| Folder | What it holds |
+| --- | --- |
+| `site/` | Everything static: both apps, styles, scripts, icons, the offline worker |
+| `functions/` | The server: the home page and `/mcp`. Posts are in Firestore |
+| `infra/` | OpenTofu for the Google project `jessemaxwell-app` |
+| `scripts/` | The local server and its sample posts |
 
-It's all classic VueJS CLI stuff, so to build: `yarn run dev`, or `yarn run build`. 
+## Work on it
 
-## The Other Details
+```
+cd functions
+npm install
+npm run dev     # http://127.0.0.1:8080, with sample posts held in memory
+npm test
+```
 
-This is one project where I don't worry about supporting older browsers. That's pretty nice for me. Of course, if you are using Internet Explorer, well, it won't work too great.
+`npm run test:firestore` runs the same tests against the Firestore emulator. It needs Java 25.
+
+## Release it
+
+Open a pull request. GitHub runs the tests and shows the OpenTofu plan. Merging to `master` applies the plan and puts the site up. Nothing is applied from a laptop.
+
+`infra/bootstrap.sh` is the one exception. The project's owner runs it once, so that GitHub can sign in to Google.
+
+## Connect Claude
+
+The key is made during the first release and is only in Secret Manager, as `blog-mcp-key`.
+
+In Claude, add a custom connector with the address `https://jessemaxwell.com/mcp`. Under Request headers, add `authorization` with the value `Bearer`, a space, then the key.
+
+To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then add the connector again.
+
+## Things to keep
+
+- The apps save to `localStorage` under `blitz` and `lift`. People have games saved there, so keep the names and format.
+- `site/sw.js` has to stay at that address. It replaces the old site's offline worker for returning visitors.

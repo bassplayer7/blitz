@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/functions"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      npm: { applies-to: version-updates, patterns: ["*"] }
+      npm-security: { applies-to: security-updates, patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directories: ["/"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { applies-to: version-updates, patterns: ["*"] }
+      actions-security: { applies-to: security-updates, patterns: ["*"] }
+  - package-ecosystem: opentofu
+    directories: ["/infra"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      tofu: { applies-to: version-updates, patterns: ["*"] }
+      tofu-security: { applies-to: security-updates, patterns: ["*"] }

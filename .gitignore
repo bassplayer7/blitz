@@ -12,3 +12,14 @@ yarn-error.log*
 *.ntvs*
 *.njsproj
 *.sln
+
+# Keys and local state never go in git
+.env
+.env.*
+*.pem
+*.key
+.firebase/
+*-debug.log
+infra/.terraform/
+infra/.build/
+*.tfstate*
