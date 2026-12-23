@@ -10,7 +10,8 @@ PLAN="site-plan@$PROJECT.iam.gserviceaccount.com" DEPLOY="site-deploy@$PROJECT.i
 APPLY=${1:-}
 run() { if [ "$APPLY" = --apply ]; then "$@" >/dev/null; else printf '%q ' "$@"; echo; fi; }
 have() { [ "$APPLY" = --apply ] && "$@" >/dev/null 2>&1; }
-G() { gcloud --project "$PROJECT" --quiet "$@"; }
+# LEGACY ignores any billing/quota_project left in this machine's gcloud settings
+G() { gcloud --project "$PROJECT" --billing-project LEGACY --quiet "$@"; }
 
 run G services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com storage.googleapis.com
 

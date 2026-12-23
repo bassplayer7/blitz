@@ -30,10 +30,11 @@ resource "google_firebase_hosting_site" "site" {
 }
 
 # ---- Posts
+# In their own database: the project's "(default)" one is an empty leftover in Datastore mode, which this code cannot use.
 
 resource "google_firestore_database" "posts" {
-  name                              = "(default)"
-  location_id                       = "nam5"
+  name                              = "posts"
+  location_id                       = local.region
   type                              = "FIRESTORE_NATIVE"
   delete_protection_state           = "DELETE_PROTECTION_ENABLED"
   point_in_time_recovery_enablement = "POINT_IN_TIME_RECOVERY_DISABLED"
@@ -90,7 +91,7 @@ resource "google_firebaserules_ruleset" "closed" {
   lifecycle { create_before_destroy = true }
 }
 resource "google_firebaserules_release" "closed" {
-  name         = "cloud.firestore"
+  name         = "cloud.firestore/${google_firestore_database.posts.name}"
   ruleset_name = "projects/${local.project}/rulesets/${google_firebaserules_ruleset.closed.name}"
 }
 
