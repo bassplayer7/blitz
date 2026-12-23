@@ -1,6 +1,6 @@
 ---
 name: update
-description: Change jessemaxwell.com - its design, scenery, animals, pages, apps, post format or dependencies - and see the change on this computer. Use when Jesse asks to add, fix, move, restyle or tone down anything on the site, or sends a screenshot of something that looks off. Not for writing a blog post, which goes through the site's MCP tools.
+description: Change jessemaxwell.com - its design, scenery, animals, pages, apps, post format or dependencies - and see the change on this computer. Use when Jesse asks to add, fix, move, restyle or tone down anything on the site, or sends a screenshot of something that looks off. Not for writing a blog post or changing the writing guide or the about text, which all go through the site's MCP tools.
 ---
 
 # Change the site
@@ -29,6 +29,8 @@ Read "Things to keep" in `README.md` first. After changing the scenery, run `npm
 
 - Creative and bold, never a template. Posts show in full on the page.
 - Reading comes first: Newsreader for posts, quiet backgrounds behind text, nothing passing behind words.
+- Jesse comes across as an executive with a point of view, not someone who builds agents. Posts are provocative and close to tweet size.
+- Phone and desktop do the same job, not just show the same pieces: the two apps interlock, a post's title stays in view, every player shows at once and the menu never covers words. On narrow, tall screens the menu is a bar at the bottom.
 - Movement is gentle. Few animals, and they walk like real ones.
 - The bear lumbers, and stays in its own meadow, well away from the hikers. Hikers stay on the trail. Nobody runs.
 - The black 4Runner and the Jeep are backed in side by side, the way people really park.

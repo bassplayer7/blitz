@@ -10,4 +10,4 @@ b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[s]}"/><
 b.onclick=()=>{choice=still()?'on':'off';try{localStorage.setItem(KEY,choice)}catch(e){}tell()};
 mq.addEventListener('change',()=>{choice=null;try{localStorage.removeItem(KEY)}catch(e){}tell()}); // a new system setting wins over an old choice
 addEventListener('storage',e=>{if(e.key===KEY){choice=read();tell()}});
-document.querySelector('#menu a[href="/score/"]')?.before(b);tell();
+document.querySelector('#menu')?.append(b);tell();

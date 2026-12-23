@@ -5,7 +5,7 @@ export const MAX_WORDS=250;
 export class MarkupError extends Error{}
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const fail=m=>{throw new MarkupError(m)};
-const safeUrl=(u,what,re=/^(https:\/\/|mailto:|\/(?!\/)|#)/i)=>re.test(u)?u:fail(`${what} must start with https://: ${u}`);
+const safeUrl=(u,what,re=/^(https:\/\/|mailto:|\/(?![\/\\])|#)/i)=>re.test(u)?u:fail(`${what} must start with https://: ${u}`);
 
 export function inline(src){
   const hold=[],keep=h=>`\u0000${hold.push(h)-1}\u0000`;
@@ -59,7 +59,7 @@ export function render(src){
     }else if(m=l.match(/^#{1,6}\s+(.*)$/)){i++;out.push(`<h3>${inline(m[1])}</h3>`)}
     else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){i++;out.push('<hr>')}
     else if(m=l.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/)){i++;if(!m[1].trim())fail('Describe the picture between the square brackets, for people who cannot see it');
-      out.push(`<figure><img src="${esc(safeUrl(m[2],'A picture address',/^(https:\/\/|\/(?!\/))/i))}" alt="${esc(m[1])}" loading="lazy">${m[3]?`<figcaption>${inline(m[3])}</figcaption>`:''}</figure>`)}
+      out.push(`<figure><img src="${esc(safeUrl(m[2],'A picture address',/^(https:\/\/|\/(?![\/\\]))/i))}" alt="${esc(m[1])}" loading="lazy">${m[3]?`<figcaption>${inline(m[3])}</figcaption>`:''}</figure>`)}
     else if(/^[-*]\s+\[[xX ]\]\s/.test(l))out.push(`<ul class="check">${li(items(take(/^[-*]\s/),/^[-*]\s+(?:\[[xX ]\]\s+)?(.*)$/),icon('check'))}</ul>`);
     else if(/^[-*]\s/.test(l))out.push(`<ul>${li(items(take(/^[-*]\s/),/^[-*]\s+(.*)$/))}</ul>`);
     else if(/^\d+[.)]\s/.test(l))out.push(`<ol>${li(items(take(/^\d+[.)]\s/),/^\d+[.)]\s+(.*)$/))}</ol>`);
@@ -72,6 +72,14 @@ export function render(src){
   const html=out.join('\n'),words=html.replace(/<[^>]+>/g,' ').trim().split(/\s+/).filter(Boolean).length;
   if(words>MAX_WORDS)fail(`The post is ${words} words. The limit is ${MAX_WORDS}, so cut at least ${words-MAX_WORDS}.`);
   return{html,words};
+}
+export const MAX_ABOUT=80;
+// The text about Jesse at the top of the home page: one paragraph, no blocks
+export function about(src){
+  const t=String(src??'').trim();if(!t)fail('The about text is empty');
+  if(/\n/.test(t))fail('The about text is one paragraph, so take out the line breaks');
+  const n=inline(t).replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;if(n>MAX_ABOUT)fail(`The about text is ${n} words. The limit is ${MAX_ABOUT}, so it does not crowd the top of the page.`);
+  return t;
 }
 // The opening paragraph as plain text, for search results and shared links
 export const summary=(html,max=155)=>{const t=(html.match(/<p>(.*?)<\/p>/s)?.[1]||'').replace(/<[^>]+>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[k]).replace(/\s+/g,' ').trim();return t.length<=max?t:t.slice(0,max).replace(/\s+\S*$/,'').replace(/[,;:.]$/,'')+'…'};

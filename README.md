@@ -38,6 +38,15 @@ In Claude, add a custom connector with the address `https://jessemaxwell.com/mcp
 
 To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then add the connector again.
 
+## Shape what gets written
+
+Tell Claude, in a chat with the connector on. Nothing needs a release.
+
+- **The writing guide** covers topics, voice, steps and what to keep private. Say how posts should change, and Claude saves it. Claude apps that load skills from connectors get it as the `write-post` skill, and the rest read it with a tool.
+- **The about text** at the top of the home page is one paragraph, up to 80 words.
+
+Each keeps the version before, in Firestore under `settings`. `functions/lib/texts.js` has what is used until something is saved. The job title that search engines see is in `functions/lib/page.js` (`ME`).
+
 ## Addresses
 
 - `/` shows the newest 8 posts, and `/page/2` onward shows older ones.

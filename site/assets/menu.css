@@ -1,17 +1,23 @@
 /* The same menu in the same place on every page. It stays put while the page behind it changes. */
 @view-transition{navigation:auto}
 #menu{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) 0;font:700 17px/44px "Mona Sans",system-ui,sans-serif;pointer-events:none;view-transition-name:menu}
-#menu a{pointer-events:auto;color:#f3efe8;background:#1b2325;padding:0 26px;margin-left:-8px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);text-decoration:none;white-space:nowrap}
-#menu .me{margin:0 auto 0 0}
+#menu a{pointer-events:auto;display:flex;align-items:center;color:#f3efe8;background:#1b2325;padding:0 26px;margin-left:-8px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);text-decoration:none;white-space:nowrap}
+#menu .me{display:block;text-align:center;margin:0 auto 0 0}#menu .here{display:none}
 #menu a:hover{text-decoration:underline;text-underline-offset:6px}
 #menu [aria-current]{background:#8fd46a;color:#0a0d0e}
-#motion{pointer-events:auto;width:58px;height:44px;margin:0;padding:0;border:0;background:#1b2325;color:#f3efe8;cursor:pointer;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+#motion{pointer-events:auto;width:58px;height:44px;margin:0 0 0 -8px;padding:0;border:0;background:#1b2325;color:#f3efe8;cursor:pointer;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 #motion svg{display:block;width:22px;height:22px;margin:0 auto;fill:currentColor}
 #motion:hover{background:#3b4748}
 #menu :focus-visible{outline:3px solid #8fd46a;outline-offset:-5px}
 #menu [aria-current]:focus-visible{outline-color:#0a0d0e}
-#menu output{display:inline-block;min-width:2.1em;margin-left:8px;text-align:right;color:#8fd46a;font-variant-numeric:tabular-nums}
+#menu output{min-width:2.1em;margin-left:8px;text-align:right;color:#8fd46a;font-variant-numeric:tabular-nums}
 #menu .over{background:#c23a1c}#menu .over output{color:#fff}
-@media(max-width:480px){#menu{font-size:16px}#menu a{padding:0 20px}#menu .me{padding-right:22px}#menu .me span{display:none}#motion{width:52px}}
-@media(max-width:380px){#menu a{padding:0 15px}#menu output{margin-left:4px}}
+/* Where posts take the full width, the same menu is a bar under the thumb, so it never covers what you are reading */
+:root{--bar:0px}
+@media(max-width:1040px) and (orientation:portrait){:root{--bar:calc(58px + env(safe-area-inset-bottom))}html{scroll-padding-bottom:calc(var(--bar) + 12px)}body{padding-bottom:var(--bar)}
+#menu{position:fixed;inset:auto 0 0;justify-content:center;height:var(--bar);padding:0 0 env(safe-area-inset-bottom);background:#12181a;font-size:17px;line-height:58px;pointer-events:auto}
+#menu a,#menu .me{flex:1 1 auto;max-width:210px;justify-content:center;margin:0;padding:0 12px;background:none}#menu .me span{display:none}#menu .here{display:block}
+#menu a+a{margin-left:-7px}#menu [aria-current]{background:#8fd46a}#menu .over{background:#c23a1c}
+#menu output{min-width:0;margin-left:7px}#motion{flex:none;width:60px;height:58px;background:none}}
+@media(max-width:300px) and (orientation:portrait){#menu{font-size:14px}#menu a,#menu .me{padding:0 4px}#menu a+a{margin-left:0}#menu output{margin-left:3px}#motion{width:36px;margin:0}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

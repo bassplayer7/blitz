@@ -16,8 +16,8 @@ export default[
 > A quote gets room to breathe.
 > -- With a name under it, if it needs one
 
-::: number 4
-A big number, for when one figure is the point. This site's MCP server has four tools.
+::: number 8
+A big number, for when one figure is the point. This site's MCP server has eight tools.
 :::
 
 ::: tip A tip
@@ -60,41 +60,13 @@ This works for people, too. If I tell someone the rule *and* the reason, they ca
 ::: tip Add this to the end
 "Before you start, tell me what you're assuming."
 :::`},
-{title:'Start with the boring job',date:'2026-12-03',body:`When people first try AI at work, they often start with the hardest thing on their list. They ask for a strategy, the answer comes back generic, and they decide that AI isn't ready.
+{title:'Who signs it?',date:'2026-12-10',body:`When a person makes a bad call, you know whose office to walk into. When AI makes one, most companies start looking for a vendor to blame.
 
-I would start at the other end. Pick a job that is **repetitive**, that you **understand well**, and that you can **check in a minute or two**. For example:
+I think that problem was there before AI. ==If you can't name who owns a decision, you were never managing it.==`},
+{title:'Faster is a small ambition',date:'2026-12-18',body:`Most leaders I hear from want AI to make the work faster. I want to know why we do the work.
 
-::: prompt
-Compare these two lists and tell me what is missing from the second one.
-:::
+If a report takes ten seconds to write and still nobody reads it, what did we improve?`},
+{title:'The memo test',date:'2026-12-22',body:`A strategy memo that sounds like yours now takes AI about a minute. That should worry you, and AI isn't the reason.
 
-There are two reasons for this:
-
-1. You already know what a right answer looks like, so you will catch the mistakes.
-2. You learn how much explaining the AI needs before it does the job your way.
-
-> A lot of what you know about the job was never written down.
-
-::: try Try it today
-What is the most boring thing you did this week? I'd start there.
-:::`},
-{title:'An answer is a draft',date:'2026-12-18',body:`When AI gets something wrong, it sounds exactly as confident as when it gets it right. ==The tone tells you nothing.==
-
-So I think the best habit is to treat every answer as a draft from someone who is quick, well read and *new here*. You would read their work before sending it to a client. Do the same thing with this.`},
-{title:'How this site gets its posts',date:'2026-12-22',body:`I don't log in to anything to write on this site. There is no admin page and no editor. I talk to Claude, we work out what the post should say, and ==Claude publishes it==.
-
-It does that through an [MCP server](https://modelcontextprotocol.io), which is a standard way to give an AI tools that it can call. This site only has four:
-
-::: tiles
-- :plus: Create a post
-- :pen: Change a post
-- :list: List the posts
-- :down: Take a post down
-:::
-
-I like how little there is to maintain. I already have a place to type, and that place also asks me *what I meant* when a paragraph doesn't make sense.
-
-::: warning Be careful with access
-Anything that can call these tools can post as me. The server needs a key, and the key can't be sitting in the code.
-:::`},
+==If a machine can guess your strategy from the outside, so can your competitors.== I think the parts worth protecting are the ones you would find hard to write down. When did you last try?`},
 ];

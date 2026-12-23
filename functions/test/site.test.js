@@ -1,6 +1,6 @@
 import test,{before,after}from'node:test';import assert from'node:assert/strict';
-import{Client}from'@modelcontextprotocol/sdk/client/index.js';import{StreamableHTTPClientTransport}from'@modelcontextprotocol/sdk/client/streamableHttp.js';
-import{start,DEV_KEY}from'../../scripts/dev.js';import{memoryStore}from'../lib/store.js';import{allowed}from'../lib/mcp.js';import{homePage,postPage}from'../lib/page.js';
+import{Client,StreamableHTTPClientTransport}from'@modelcontextprotocol/client';
+import{start,DEV_KEY}from'../../scripts/dev.js';import{memoryStore}from'../lib/store.js';import{DEFAULT_GUIDE}from'../lib/texts.js';import{allowed}from'../lib/mcp.js';import{homePage,postPage}from'../lib/page.js';
 let srv,base,c;const store=memoryStore();
 before(async()=>{srv=await start(0,{store});base=`http://127.0.0.1:${srv.address().port}`;c=new Client({name:'test',version:'1'});await c.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:`Bearer ${DEV_KEY}`}}}))});
 after(async()=>{await c.close();srv.close()});
@@ -8,7 +8,7 @@ const call=async(name,args)=>{const r=await c.callTool({name,arguments:args});le
 test('the key is required',async()=>{
   for(const a of[undefined,'Bearer wrong','Bearer ',DEV_KEY,`Basic ${DEV_KEY}`])for(const method of['POST','GET','DELETE']){const r=await fetch(base+'/mcp',{method,headers:{'Content-Type':'application/json',...(a&&{Authorization:a})},body:method==='POST'?'{}':undefined});assert.equal(r.status,401);assert.equal(r.headers.get('cache-control'),'no-store')}
   for(const k of[undefined,'','short'])assert.equal(allowed(`Bearer ${k}`,k),false)});
-test('exactly four tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','list_posts','take_down_post','update_post']));
+test('exactly these tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','get_about','get_writing_guide','list_posts','take_down_post','update_about','update_post','update_writing_guide']));
 test('a post goes up, changes, comes down and comes back',async()=>{
   assert.match(await(await get('/')).text(),/first post is on its way/);
   const p=await call('create_post',{title:'Hello <there>',body:'My **first** post.'});assert.equal(p.err,false);assert.equal(p.v.url,'https://jessemaxwell.com/posts/hello-there');
@@ -27,7 +27,7 @@ test('pages, apps and missing addresses',async()=>{
 test('every page has the same menu and every file kept for offline use exists',async()=>{
   for(const p of['/','/page/2','/posts','/posts/hello-there','/score/','/lift','/nope']){const h=await(await get(p)).text();assert.match(h,/<nav id="menu"[^>]*>.*<a href="\/score\/"[^>]*>Scores<\/a><a href="\/lift"[^>]*>Timer<\/a><\/nav>/,p);assert.match(h,/\/assets\/menu\.js/,p)}
   const list=JSON.parse((await(await get('/sw.js')).text()).match(/CORE=(\[.*?\])/)[1].replace(/'/g,'"'));for(const p of list)assert.equal((await get(p)).status,200,p)});
-test('the page still loads when the posts cannot',async()=>{const s=await start(0,{store:{live:async()=>{throw new Error('down')}}});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(await r.text(),/did not load/)}finally{s.close()}});
+test('the page still loads when the posts cannot',async()=>{const s=await start(0,{store:{live:async()=>{throw new Error('down')},text:async()=>{throw new Error('down')}}});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(await r.text(),/did not load/)}finally{s.close()}});
 test('one broken post does not break the rest',()=>{const p={date:'2026-01-01',tone:0,title:'t'};assert.match(homePage({posts:[{...p,id:'a',body:'## bad'},{...p,id:'b',body:'Good.'}]}),/<p>Good\.<\/p>/)});
 
 test('every post has a lasting page of its own, and a list and sitemap that reach it',async()=>{
@@ -47,5 +47,28 @@ test('the local server stays inside site/ and answers only to this machine',asyn
   for(const p of['/..%2fREADME.md','/..%2f.firebaserc','/assets/..%2f..%2fREADME.md','/%2e%2e%2fREADME.md'])assert.equal(await ask(p),404,p);
   assert.equal(await ask('/assets/motion.js'),200);assert.equal(await ask('/assets/motion.js','evil.example'),403)});
 test('changes and refused sign-ins are logged, without the key or the text',async t=>{const lines=[];t.mock.method(console,'log',l=>lines.push(l));
-  await call('create_post',{title:'Logged',body:'Private words.'});await call('take_down_post',{id:'logged'});await fetch(base+'/mcp',{method:'POST',headers:{Authorization:'Bearer wrong-key-value'}});
-  const all=lines.join('\n');assert.match(all,/create_post.*logged/);assert.match(all,/take_down_post.*logged/);assert.match(all,/refused/);assert.doesNotMatch(all,/Private words|wrong-key|not-a-secret/)});
+  await call('create_post',{title:'Logged',body:'Private words.'});await call('take_down_post',{id:'logged'});await call('update_writing_guide',{guide:'Private words.'});await fetch(base+'/mcp',{method:'POST',headers:{Authorization:'Bearer wrong-key-value'}});
+  const all=lines.join('\n');assert.match(all,/create_post.*logged/);assert.match(all,/take_down_post.*logged/);assert.match(all,/update_writing_guide/);assert.match(all,/refused/);assert.doesNotMatch(all,/Private words|wrong-key|not-a-secret/);await store.setText('guide',DEFAULT_GUIDE)});
+test('the writing guide reaches Claude as a skill and as a tool, and changes to it show in both',async()=>{
+  const{SkillsClient}=await import('@modelcontextprotocol/client/ext/skills'),m=new Client({name:'new',version:'1'},{versionNegotiation:{mode:'auto'}});
+  await m.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:`Bearer ${DEV_KEY}`}}}));
+  try{const sk=new SkillsClient(m),load=async()=>{const{skills:[e,...rest]}=await sk.list();assert.equal(rest.length,0);return[await sk.read(e),await sk.read(e,'references/formatting.md')]}; // read() checks size, digest and frontmatter
+    let[a,b]=await load();assert.equal(a.verified,true);assert.equal(a.frontmatter.name,'write-post');assert.match(a.body,/What makes a post/);assert.match(b.text,/::: tip/);
+    assert.match((await call('get_writing_guide',{})).v.guide,/What makes a post/);
+    const r=await call('update_writing_guide',{guide:'# Rules\n\n---\n\nAlways open with a café story.'});assert.equal(r.err,false);assert.match(r.v.previous,/What makes a post/);
+    [a]=await load();assert.equal(a.verified,true);assert.match(a.body,/café story/);assert.doesNotMatch(a.body,/What makes a post/);assert.match((await call('get_writing_guide',{})).v.guide,/café story/);
+    assert.equal((await call('update_writing_guide',{guide:' '})).err,true);assert.equal((await call('update_writing_guide',{guide:'x'.repeat(12001)})).err,true);
+    assert.equal((await m.listTools()).tools.length,8);
+  }finally{await m.close()}});
+test('the about text can be changed, safely',async()=>{
+  assert.match((await call('get_about',{})).v.about,/VP of Operations/);
+  for(const[t,re]of[['one\n\ntwo',/one paragraph/],['word '.repeat(81),/limit is 80/],['[x](javascript:alert)',/must start with/],['   ',/empty/]]){const r=await call('update_about',{about:t});assert.equal(r.err,true);assert.match(String(r.v),re)}
+  const r=await call('update_about',{about:'I build **things** & <b>agents</b>. [Say hi](https://example.com).'});assert.match(r.v.previous,/VP of Operations/);assert.match((await call('get_about',{})).v.previous,/VP of Operations/);
+  const h=await(await get('/')).text();assert.match(h,/<p id="me">I build <strong>things<\/strong> &amp; &lt;b&gt;agents&lt;\/b&gt;\. <a href="https:\/\/example\.com">Say hi<\/a>\.<\/p>/);
+  assert.match(homePage({me:'[x](nope)'}),/<p id="me">Your org chart/)});
+test('the home page keeps working if only the about text cannot be read',async()=>{const st=memoryStore();for(const text of[async()=>{throw new Error('down')},()=>new Promise(()=>{})]){st.text=text;const s=await start(0,{store:st});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,200);assert.match(await r.text(),/VP of Operations/)}finally{s.close()}}});
+test('no connection is held open, because that would keep the function billing',async()=>{const v='2026-07-28';
+  const r=await fetch(base+'/mcp',{method:'POST',signal:AbortSignal.timeout(3000),headers:{Authorization:`Bearer ${DEV_KEY}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream','MCP-Protocol-Version':v,'Mcp-Method':'subscriptions/listen'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'subscriptions/listen',params:{notifications:{resourcesListChanged:true},_meta:{'io.modelcontextprotocol/protocolVersion':v,'io.modelcontextprotocol/clientInfo':{name:'t',version:'1'},'io.modelcontextprotocol/clientCapabilities':{}}}})});
+  assert.match(await r.text(),/limit/i)});
+test('a database error never reaches Claude word for word',async()=>{const st=memoryStore();st.text=async()=>{throw new Error('projects/secret-detail')};const s=await start(0,{store:st}),v='2026-07-28',name='skill://write-post/SKILL.md';
+  try{for(const method of['skills/list','skills/get','resources/read']){const r=await fetch(`http://127.0.0.1:${s.address().port}/mcp`,{method:'POST',headers:{Authorization:`Bearer ${DEV_KEY}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream','MCP-Protocol-Version':v,'Mcp-Method':method,'Mcp-Name':name},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:{...(method!=='skills/list'&&{uri:name}),_meta:{'io.modelcontextprotocol/protocolVersion':v,'io.modelcontextprotocol/clientInfo':{name:'t',version:'1'},'io.modelcontextprotocol/clientCapabilities':{}}}})}),t=await r.text();assert.match(t,/could not be read/,method);assert.doesNotMatch(t,/secret-detail/)}}finally{s.close()}});

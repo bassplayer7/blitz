@@ -38,7 +38,7 @@ h1 i{display:inline-block;font-style:normal;animation:rise 1.15s cubic-bezier(.1
 .meta{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:14px;font:500 15px/1.4 'Mona Sans',system-ui,sans-serif;color:#aeb6b4}
 .meta span,.meta time{display:inline-flex;align-items:center;gap:7px}
 svg.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
-.meta+p{font-size:calc(22px*var(--k));line-height:1.46;color:#fbf8f1}
+.meta+p{display:flow-root;font-size:calc(22px*var(--k));line-height:1.46;color:#fbf8f1}
 .meta+p::first-letter{float:left;font-size:5.2em;line-height:.76;font-weight:300;padding:.04em .08em 0 0;color:var(--ac)}
 .face strong{font-weight:640;color:#fff}
 .face em{font-style:italic;color:#fbf8f1}
@@ -92,8 +92,8 @@ svg.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-wi
 @supports (initial-letter:3) or (-webkit-initial-letter:3){.meta+p::first-letter{float:none;font-size:inherit;line-height:inherit;padding:0;-webkit-initial-letter:3;initial-letter:3;margin-right:.42em}}
 :root{--bf:'Newsreader';--bw:340;--k:1.06;--lh:1.54}
 .t0{--ac:#8ad3c0}.t1{--ac:#f3b88c}.t2{--ac:#a9c4f0}.t3{--ac:#b7dc9b}
-#apps{max-width:1240px;margin:0 auto;padding:6vh 4vw 24vh;position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:24px 0}
-.app{flex:1 1 340px;min-height:350px;display:flex;flex-direction:column;justify-content:space-between;gap:36px;color:var(--pale);text-decoration:none;padding:clamp(24px,3vw,40px);will-change:transform;
+#apps{max-width:1240px;margin:0 auto;padding:6vh 4vw 24vh;position:relative;z-index:3;display:flex}
+.app{flex:1 1 0;min-height:350px;display:flex;flex-direction:column;justify-content:space-between;gap:36px;color:var(--pale);text-decoration:none;padding:clamp(24px,3vw,40px);will-change:transform;
 background:linear-gradient(112deg,transparent calc(var(--g) - 30%),#ffffff24 var(--g),transparent calc(var(--g) + .4%)),linear-gradient(200deg,#1d2326,#090b0c 58%)}
 .app:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 50px) 100%,0 100%);padding-right:76px}
 .app:last-child{clip-path:polygon(50px 0,100% 0,100% 100%,0 100%);padding-left:84px;margin-left:-38px}
@@ -105,8 +105,16 @@ background:linear-gradient(112deg,transparent calc(var(--g) - 30%),#ffffff24 var
 .sec{font:850 clamp(110px,12vw,168px)/.8 'Mona Sans',system-ui,sans-serif;font-stretch:80%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-left:-.04em}
 footer{position:relative;z-index:3;padding:0 4vw max(28px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px 40px;justify-content:space-between;font-size:16px}
 footer p{margin:0;width:max-content;padding:6px 26px;background:#1b2325;color:#e4e7e4;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
-@media(max-width:1040px){#top{height:auto;min-height:66vh;display:block;width:min(680px,92vw);padding:max(28px,5vh) 0 12vh}.lead{width:min(680px,92vw);padding-inline:0}.lead+.empty{margin-inline:auto;width:min(680px,92vw)}section.post .ti,section.post.r .ti{margin-top:34px}#me{margin-top:18px;font-size:17px}.post,.post.r{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(680px,92vw);margin:0 auto 6vh;padding:0;position:relative;z-index:3;transform-origin:50% 100%;background:#181d1e;clip-path:polygon(0 0,62% 0,calc(62% + 26px) 26px,100% 26px,100% calc(100% - 60px),calc(100% - 34px) 100%,0 100%)}.post .plate,.post .face{display:contents}.post .face>*{margin-inline:24px}.post .face>.cover{order:-2;margin:0 0 24px}.post .ti,.post.r .ti{order:-1;position:static;font-size:clamp(28px,7.6vw,44px);line-height:1.04;margin:0 24px 10px;color:#fbf8f1}.meta+p{font-size:calc(20px*var(--k))}.face blockquote{font-size:calc(25px*var(--k))}.post .face>:last-child{margin-bottom:48px}
-.app{min-height:270px}.app:first-child{padding-right:60px}.app:last-child{margin-left:0;padding-left:60px}.fan{height:150px;margin-left:30%}}
+@media(max-width:1040px){#top{height:auto;min-height:66vh;display:block;width:min(680px,92vw);padding:max(28px,5vh) 0 12vh}.lead{width:min(680px,92vw);padding-inline:0}.lead+.empty{margin-inline:auto;width:min(680px,92vw)}section.post .ti,section.post.r .ti{margin-top:34px}#me{margin-top:18px;font-size:17px}.post,.post.r{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(680px,92vw);margin:0 auto 6vh;padding:0;position:relative;z-index:3;transform-origin:50% 100%;background:#181d1e;clip-path:polygon(0 0,62% 0,calc(62% + 26px) 26px,100% 26px,100% calc(100% - 60px),calc(100% - 34px) 100%,0 100%)}.post .plate,.post .face{display:contents}.post .face>*{margin-inline:24px}.post .face>.cover{order:-2;margin:0 0 24px}.post .ti,.post.r .ti{order:-1;position:static;font-size:clamp(28px,7.6vw,44px);line-height:1.04;margin:0 24px 10px;color:#fbf8f1}.meta+p{font-size:calc(20px*var(--k))}.face blockquote{font-size:calc(25px*var(--k))}.post .face>:last-child{margin-bottom:48px}}
+/* where there is room, the title stays in view while you read, as it does beside the post on a wide screen */
+@media(min-width:340px) and (max-width:1040px) and (min-height:600px) and (orientation:portrait){.post .ti,.post.r .ti{position:sticky;top:0;z-index:4;margin:0 24px;padding:max(12px,env(safe-area-inset-top)) 0 12px;background:#181d1e}.post .face :is(a,summary,pre){scroll-margin-top:170px}}
+/* the two apps stay one interlocking pair at every width */
+@media(max-width:760px){#apps{width:92vw;padding:4vh 0 16vh}.app{min-height:min(74vw,400px);gap:20px;padding:20px 16px 22px}
+.app:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%);padding-right:30px}.app:last-child{clip-path:polygon(28px 0,100% 0,100% 100%,0 100%);margin-left:-22px;padding-left:40px}
+.app b{font-size:clamp(20px,5.6vw,28px)}.app small{font-size:15px;line-height:1.4}
+.fan{height:112px;margin-left:25%}.fan i{width:56px;height:84px;border-radius:5px;padding:7px 6px;font-size:22px}.sec{font-size:clamp(84px,25vw,150px);margin-left:-20px}}
+/* leaves the trail and the trucks in view above the first post */
+@media(max-width:600px) and (orientation:portrait){#top{min-height:calc(100svh - var(--bar) - 84px);padding:max(26px,4vh,env(safe-area-inset-top)) 0 0}}
 @media(max-width:1040px){#me{text-shadow:0 0 .3em #fff0d6,0 0 .6em #fff0d6,0 0 .9em #fff0d6}}
 @media(max-width:520px){.meta{gap:4px 14px}.meta span,.meta time,.meta a{gap:5px}.pair{grid-template-columns:minmax(0,1fr)}}
 /* no movement: by the system setting, or by the button in the menu */
