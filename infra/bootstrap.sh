@@ -18,6 +18,8 @@ run G services enable cloudresourcemanager.googleapis.com serviceusage.googleapi
 
 have G storage buckets describe "gs://$BUCKET" || run G storage buckets create "gs://$BUCKET" --location=us-central1 --uniform-bucket-level-access --public-access-prevention
 run G storage buckets update "gs://$BUCKET" --versioning
+# An empty starting state, only if there is none. OpenTofu writes one the first time it runs, and the plan account may only read.
+have G storage objects describe "gs://$BUCKET/site/default.tfstate" || run G storage cp --if-generation-match=0 "$(dirname "$0")/first-state.json" "gs://$BUCKET/site/default.tfstate"
 
 # Only this repository can sign in, by its permanent id. There is no key file.
 have G iam workload-identity-pools describe github --location=global || run G iam workload-identity-pools create github --location=global

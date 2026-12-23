@@ -7,7 +7,7 @@ Short posts about AI, a card game score tracker (`/score/`) and a weight lifting
 | `site/` | Everything static: both apps, styles, scripts, icons, the offline worker |
 | `functions/` | The server: the home page and `/mcp`. Posts are in Firestore |
 | `infra/` | OpenTofu for the Google project `jessemaxwell-app` |
-| `scripts/` | The local server and its sample posts |
+| `scripts/` | The local server, its sample posts and the browser checks |
 
 ## Work on it
 
@@ -19,6 +19,10 @@ npm test
 ```
 
 `npm run test:firestore` runs the same tests against the Firestore emulator. It needs Java 25.
+
+To check every page in Chromium, Safari's engine and Firefox, run `npm ci && npm run setup` once in `scripts/qa`, then `npm run qa`.
+
+Claude Code has a skill for each part of the work, in `.claude/skills/`: `/update` to change the site, `/qa` to test it and `/deploy` to release it.
 
 ## Release it
 
@@ -44,6 +48,5 @@ To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then a
 
 - Motion goes through `site/assets/motion.js`. With Reduce Motion on, or after someone uses the pause button, nothing moves by itself.
 - `hill`, `path`, `tread` and `road` are written twice, in the shader (`landscape.js`) and in `wildlife.js`. Change both, or feet leave the ground.
-
 - The apps save to `localStorage` under `blitz` and `lift`. People have games saved there, so keep the names and format.
 - `site/sw.js` has to stay at that address. It replaces the old site's offline worker for returning visitors.
