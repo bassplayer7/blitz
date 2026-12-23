@@ -14,9 +14,10 @@
 #menu .over{background:#c23a1c}#menu .over output{color:#fff}
 /* Where posts take the full width, the same menu is a bar under the thumb, so it never covers what you are reading */
 :root{--bar:0px}
-@media(max-width:1040px) and (orientation:portrait){:root{--bar:calc(58px + env(safe-area-inset-bottom))}body{padding-bottom:var(--bar)}
+@media(max-width:1040px) and (orientation:portrait){:root{--bar:calc(58px + env(safe-area-inset-bottom))}html{scroll-padding-bottom:calc(var(--bar) + 12px)}body{padding-bottom:var(--bar)}
 #menu{position:fixed;inset:auto 0 0;justify-content:center;height:var(--bar);padding:0 0 env(safe-area-inset-bottom);background:#12181a;font-size:17px;line-height:58px;pointer-events:auto}
 #menu a,#menu .me{flex:1 1 auto;max-width:210px;justify-content:center;margin:0;padding:0 12px;background:none}#menu .me span{display:none}#menu .here{display:block}
 #menu a+a{margin-left:-7px}#menu [aria-current]{background:#8fd46a}#menu .over{background:#c23a1c}
 #menu output{min-width:0;margin-left:7px}#motion{flex:none;width:60px;height:58px;background:none}}
+@media(max-width:300px) and (orientation:portrait){#menu{font-size:14px}#menu a,#menu .me{padding:0 4px}#menu a+a{margin-left:0}#menu output{margin-left:3px}#motion{width:36px;margin:0}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

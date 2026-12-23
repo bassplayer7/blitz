@@ -76,10 +76,10 @@ dialog::backdrop{background:#050708b8}
 .p{padding:10px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.p>.ed,.p>.e,.p>.hs{grid-column:1/-1}.tot{font-size:68px;margin:0 14px 8px 0;flex-direction:row-reverse}.tot i{font-size:24px}.ed{order:-1}
 #bar button{flex:1 1 40%;justify-content:center;padding:0 12px}#bar label{margin:0;flex:1 1 100%;justify-content:space-between;padding-left:20px}#info{grid-template-columns:minmax(0,1fr);margin-top:34vh}}
 /* On a phone everyone is still in view at once, two across, with the name over the score over the points */
-@media(max-width:760px) and (min-width:340px){main{padding-top:max(16px,env(safe-area-inset-top))}#head{gap:12px;margin-bottom:10px}h1{font-size:28px;margin-bottom:8px}dl{flex-wrap:nowrap;justify-content:space-between;gap:12px}dt{font-size:15px}dd{font-size:22px}#climb{height:96px}
-#players{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:8px}.p{display:block;padding:6px 10px 10px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
-.p:only-child,.p:last-child:nth-child(odd),.p:has(.ed:not([hidden])),.p:has(.hs:not([hidden])){grid-column:1/-1;max-width:none}
-.nm{font-size:19px;min-height:44px;gap:0 7px}.nm small{font-size:15px}.tot{flex-direction:row;font-size:68px;margin:-2px 0 6px -.03em}.tot i{font-size:22px}
+@media(max-width:760px) and (min-width:360px){main{padding-top:max(16px,env(safe-area-inset-top))}#head{gap:12px;margin-bottom:10px}h1{font-size:28px;margin-bottom:8px}dl{flex-wrap:nowrap;justify-content:space-between;gap:12px}dt{font-size:15px}dd{font-size:22px}#climb{height:96px}
+#players{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.p{display:block;padding:6px 10px 10px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+.p:only-child,.p:last-child:nth-child(odd),.p:has(.ed:not([hidden])){grid-column:1/-1;max-width:none}
+.nm{font-size:19px;min-height:44px;gap:0 7px}.nm small{font-size:15px}.tot{flex-direction:row;font-size:68px;margin:-2px 0 6px -.03em}.tot{gap:6px}.tot i{font-size:18px}.hs th,.hs td{padding:6px 10px}
 .e{grid-template-columns:44px minmax(0,1fr) 44px}.e button,.e input{height:50px}.e input::placeholder{font-size:16px}.cut{width:96px}}
 /* no movement: by the system setting, or by the button in the menu */
 @media(prefers-reduced-motion:reduce){:root:not(.moves) #climb g,:root:not(.moves) .cut{transition:none}:root:not(.moves) .tot i.on{animation-timing-function:steps(1)}:root:not(.moves) #fall{display:none}}

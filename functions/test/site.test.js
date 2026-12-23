@@ -63,9 +63,9 @@ test('the writing guide reaches Claude as a skill and as a tool, and changes to 
 test('the about text can be changed, safely',async()=>{
   assert.match((await call('get_about',{})).v.about,/VP of Operations/);
   for(const[t,re]of[['one\n\ntwo',/one paragraph/],['word '.repeat(81),/limit is 80/],['[x](javascript:alert)',/must start with/],['   ',/empty/]]){const r=await call('update_about',{about:t});assert.equal(r.err,true);assert.match(String(r.v),re)}
-  const r=await call('update_about',{about:'I build **things** & <b>agents</b>. [Say hi](https://example.com).'});assert.match(r.v.previous,/VP of Operations/);
+  const r=await call('update_about',{about:'I build **things** & <b>agents</b>. [Say hi](https://example.com).'});assert.match(r.v.previous,/VP of Operations/);assert.match((await call('get_about',{})).v.previous,/VP of Operations/);
   const h=await(await get('/')).text();assert.match(h,/<p id="me">I build <strong>things<\/strong> &amp; &lt;b&gt;agents&lt;\/b&gt;\. <a href="https:\/\/example\.com">Say hi<\/a>\.<\/p>/);
-  assert.match(homePage({me:'[x](nope)'}),/<p id="me">AI won&#39;t fix/)});
+  assert.match(homePage({me:'[x](nope)'}),/<p id="me">Your org chart/)});
 test('the home page keeps working if only the about text cannot be read',async()=>{const st=memoryStore();for(const text of[async()=>{throw new Error('down')},()=>new Promise(()=>{})]){st.text=text;const s=await start(0,{store:st});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,200);assert.match(await r.text(),/VP of Operations/)}finally{s.close()}}});
 test('no connection is held open, because that would keep the function billing',async()=>{const v='2026-07-28';
   const r=await fetch(base+'/mcp',{method:'POST',signal:AbortSignal.timeout(3000),headers:{Authorization:`Bearer ${DEV_KEY}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream','MCP-Protocol-Version':v,'Mcp-Method':'subscriptions/listen'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'subscriptions/listen',params:{notifications:{resourcesListChanged:true},_meta:{'io.modelcontextprotocol/protocolVersion':v,'io.modelcontextprotocol/clientInfo':{name:'t',version:'1'},'io.modelcontextprotocol/clientCapabilities':{}}}})});

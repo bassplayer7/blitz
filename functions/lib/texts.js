@@ -1,11 +1,22 @@
 // What the site uses until Jesse saves his own version through the MCP server. Saved versions are in Firestore, under settings.
-export const DEFAULT_ABOUT=`AI won't fix a company that can't explain how it works. I'm VP of Operations at SwiftOtter, and this is where I think through what leaders should change, what they should leave alone and what I think most of us are getting wrong. [Find me on LinkedIn](https://www.linkedin.com/in/jessemaxwelltech).`;
+export const DEFAULT_ABOUT=`Your org chart was drawn for what one person could do before AI. I think most leaders are adding tools to it when they should be redrawing it. I'm VP of Operations at SwiftOtter, and I write about what AI changes in how companies are organized, what one person can take on and the economics of work. [Find me on LinkedIn](https://www.linkedin.com/in/jessemaxwelltech).`;
 
 export const DEFAULT_GUIDE=`# Who is talking
 
-Jesse is an executive who runs operations. He writes about how leaders should think about AI: decisions, accountability, cost, people, risk and what work is worth doing at all. He is not writing as a developer or as someone who builds agents. Mention tools or how something was built only when it proves a point about running a company.
+Jesse is an executive who runs operations. He is not writing as a developer or as someone who builds agents. Mention tools or how something was built only when it proves a point about running a company.
 
 The reader is another leader. After a post, they should question something they were sure of.
+
+# What he writes about
+
+How AI should change the way companies are run:
+
+- How a company is organized, and whether the org chart still makes sense
+- What one person can take on now
+- The economics of work: price, cost, staffing and what is worth doing at all
+- How roles and standards change
+- Governance, and who stays accountable when AI does the work
+- The gap between an impressive prototype and real business value
 
 # What makes a post
 
