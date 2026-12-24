@@ -28,6 +28,7 @@ test('every page has the same menu and every file kept for offline use exists',a
   for(const p of['/','/page/2','/posts','/posts/hello-there','/score/','/lift','/nope']){const h=await(await get(p)).text();assert.match(h,/<nav id="menu"[^>]*>.*<a href="\/score\/"[^>]*>Scores<\/a><a href="\/lift"[^>]*>Timer<\/a><\/nav>/,p);assert.match(h,/\/assets\/menu\.js/,p)}
   const list=JSON.parse((await(await get('/sw.js')).text()).match(/CORE=(\[.*?\])/)[1].replace(/'/g,'"'));for(const p of list)assert.equal((await get(p)).status,200,p)});
 test('the page still loads when the posts cannot',async()=>{const s=await start(0,{store:{live:async()=>{throw new Error('down')},text:async()=>{throw new Error('down')}}});try{const r=await fetch(`http://127.0.0.1:${s.address().port}/`);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');assert.match(await r.text(),/did not load/)}finally{s.close()}});
+test('no page names his employer',async()=>{for(const p of['/','/posts','/posts/hello-there','/score/','/lift'])assert.doesNotMatch(await(await get(p)).text(),/swiftotter/i,p)});
 test('one broken post does not break the rest',()=>{const p={date:'2026-01-01',tone:0,title:'t'};assert.match(homePage({posts:[{...p,id:'a',body:'## bad'},{...p,id:'b',body:'Good.'}]}),/<p>Good\.<\/p>/)});
 
 test('every post has a lasting page of its own, and a list and sitemap that reach it',async()=>{

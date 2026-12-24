@@ -30,7 +30,7 @@ Read "Things to keep" in `README.md` first. After changing the scenery, run `npm
 
 - Creative and bold, never a template. Posts show in full on the page.
 - Reading comes first: Newsreader for posts, quiet backgrounds behind text, nothing passing behind words.
-- Jesse comes across as an executive with a point of view, not someone who builds agents. Posts are provocative and close to tweet size.
+- Jesse comes across as an executive with a point of view, not someone who builds agents. Posts are provocative and close to tweet size. The site never names his employer.
 - Phone and desktop do the same job, not just show the same pieces: the two apps interlock, a post's title stays in view, every player shows at once and the menu never covers words. On narrow, tall screens the menu is a bar at the bottom.
 - Movement is gentle. Few animals, and they walk like real ones.
 - The bear lumbers, and stays in its own meadow, well away from the hikers. Hikers stay on the trail. Nobody runs.

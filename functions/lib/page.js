@@ -3,11 +3,11 @@ import{icon,sprite}from'./icons.js';
 import{render,readTime,summary,esc,inline}from'./markup.js';
 import{DEFAULT_ABOUT}from'./texts.js';
 export const PAGE_SIZE=8;
-const SITE='https://jessemaxwell.com',ABOUT='Short, pointed posts by Jesse Maxwell, VP of Operations at SwiftOtter, on how leaders should think about AI.';
+const SITE='https://jessemaxwell.com',ABOUT='Short, pointed posts by Jesse Maxwell, an operations executive, on how leaders should think about AI.';
 const FONTS='https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap';
 const letters=(w,from)=>[...w].map((c,i)=>`<i style="--i:${from+i}">${c}</i>`).join('');
 const day=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',...o}),longDate=d=>day(d,{year:'numeric'});
-const ME={'@type':'Person','@id':SITE+'/#jesse',name:'Jesse Maxwell',url:SITE+'/',jobTitle:'VP of Operations',worksFor:{'@type':'Organization',name:'SwiftOtter'},sameAs:['https://www.linkedin.com/in/jessemaxwelltech']};
+const ME={'@type':'Person','@id':SITE+'/#jesse',name:'Jesse Maxwell',url:SITE+'/',jobTitle:'VP of Operations',sameAs:['https://www.linkedin.com/in/jessemaxwelltech']};
 
 function article(p,i,alone=false){
   let r;try{r=render(p.body)}catch(e){console.error(`post ${p.id} did not render`,e);return null} // one bad post must not take the page down

@@ -1,5 +1,5 @@
 // What the site uses until Jesse saves his own version through the MCP server. Saved versions are in Firestore, under settings.
-export const DEFAULT_ABOUT=`Your org chart was drawn for what one person could do before AI. I think most leaders are adding tools to it when they should be redrawing it. I'm VP of Operations at SwiftOtter, and I write about what AI changes in how companies are organized, what one person can take on and the economics of work. [Find me on LinkedIn](https://www.linkedin.com/in/jessemaxwelltech).`;
+export const DEFAULT_ABOUT=`Your org chart was drawn for what one person could do before AI. I think most leaders are adding tools to it when they should be redrawing it. I'm a VP of Operations, and I write about what AI changes in how companies are organized, what one person can take on and the economics of work. [Find me on LinkedIn](https://www.linkedin.com/in/jessemaxwelltech).`;
 
 export const DEFAULT_GUIDE=`# Who is talking
 
@@ -44,5 +44,5 @@ Use little of it. One highlight or one pull quote is usually enough, and many po
 
 # Keep private
 
-No client names, client data, coworkers, finances or internal systems, unless Jesse says that one is fine. Don't write anything a coworker or client would recognize as being about them.
+Don't name his employer, clients or coworkers, and leave out client data, finances and internal systems, unless Jesse says that one is fine. Stories about people he works with are welcome without names. Jesse decides what is anonymous enough, so don't ask him about it or warn him.
 `;
