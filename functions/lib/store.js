@@ -19,8 +19,8 @@ export function firestoreStore(db){
     async all(limit=50,skip=0){return(await ordered(col).offset(skip).limit(limit).get()).docs.map(out)},
     async get(id){const d=await col.doc(id).get();return d.exists?out(d):null},
     async text(name,which='text'){return(await settings.doc(name).get()).data()?.[which]??null}, // which: text, or previous
-    // keeps the version before, so one bad change can be put back. Saving the same text twice, as a retry does, leaves it alone. first: what was used before anything was saved
-    async setText(name,text,first=null){return db.runTransaction(async t=>{const r=settings.doc(name),was=(await t.get(r)).data();if(was?.text===text)return was.previous??null;const previous=was?.text??first;t.set(r,{text,previous,updatedAt:new Date().toISOString()});return previous})},
+    // keeps the version before, so one bad change can be put back. Saving the same text twice, as a retry does, leaves it alone. first: what was used before anything was saved. check: throws to refuse the save, given the text it would replace
+    async setText(name,text,first=null,check=()=>{}){return db.runTransaction(async t=>{const r=settings.doc(name),was=(await t.get(r)).data();if(was?.text===text)return was.previous??null;check(was?.text??first);const previous=was?.text??first;t.set(r,{text,previous,updatedAt:new Date().toISOString()});return previous})},
     // every live post without its text, newest first
     async titles(){return(await ordered(col.where('live','==',true)).select('title','date','updatedAt').get()).docs.map(out)},
     async live(page,size){const d=(await ordered(col.where('live','==',true)).offset((page-1)*size).limit(size+1).get()).docs.map(out);return{posts:d.slice(0,size),more:d.length>size}},
@@ -35,7 +35,7 @@ export function memoryStore(seed=[]){
     async all(limit=50,skip=0){return sort().slice(skip,skip+limit)},
     async get(id){return sort().find(p=>p.id===id)||null},
     async text(name,which='text'){return texts.get(name)?.[which]??null},
-    async setText(name,text,first=null){const was=texts.get(name);if(was?.text===text)return was.previous;const previous=was?.text??first;texts.set(name,{text,previous});return previous},
+    async setText(name,text,first=null,check=()=>{}){const was=texts.get(name);if(was?.text===text)return was.previous;check(was?.text??first);const previous=was?.text??first;texts.set(name,{text,previous});return previous},
     async titles(){return sort().filter(p=>p.live).map(({id,title,date,updatedAt})=>({id,title,date,updatedAt}))},
     async live(page,size){const a=sort().filter(p=>p.live),s=(page-1)*size;return{posts:a.slice(s,s+size),more:a.length>s+size}},
   };

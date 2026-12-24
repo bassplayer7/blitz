@@ -42,7 +42,7 @@ To replace the key, raise `key_version` in `infra/main.tf` by one, merge, then a
 
 Tell Claude, in a chat with the connector on. Nothing needs a release.
 
-- **The publishing plan** has five sections: goals, background, storylines, ideas and lessons. Claude reads it before each post and updates it after. It is private: only the connector can read it, and it never shows on the site. To set it up, give Claude a resume and say "set up my publishing plan".
+- **The publishing plan** has five sections: goals, background, storylines, ideas and lessons. Claude reads it before each post and updates it after. Goals and background have their own tool, so keep approval on for that one. It is private: only the connector can read it, and it never shows on the site. To set it up, give Claude a resume and say "set up my publishing plan".
 - **The writing guide** covers topics, voice, length and what to keep private. Say how posts should change, and Claude saves it. Claude apps that load skills from connectors get it as the `write-post` skill, and the rest read it with a tool.
 - **The about text** at the top of the home page is one paragraph, up to 80 words.
 

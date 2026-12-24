@@ -79,7 +79,7 @@ dialog::backdrop{background:#050708b8}
 @media(max-width:760px) and (min-width:360px){main{padding-top:max(16px,env(safe-area-inset-top))}#head{gap:12px;margin-bottom:10px}h1{font-size:28px;margin-bottom:8px}dl{flex-wrap:nowrap;justify-content:space-between;gap:12px}dt{font-size:15px}dd{font-size:22px}#climb{height:96px}
 #players{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.p{display:block;padding:6px 10px 10px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
 .p:only-child,.p:last-child:nth-child(odd),.p:has(.ed:not([hidden])){grid-column:1/-1;max-width:none}
-.nm{font-size:19px;min-height:44px;gap:0 7px}.nm small{font-size:15px}.tot{flex-direction:row;font-size:68px;margin:-2px 0 6px -.03em}.tot{gap:4px}.tot i{font-size:15px}.hs th,.hs td{padding:6px 10px}
+.nm{font-size:19px;min-height:44px;gap:0 7px}.nm small{font-size:15px}.tot{flex-direction:row;font-size:68px;margin:-2px 0 6px -.03em}.tot{gap:2px}.tot i{font-size:14px}.hs th,.hs td{padding:6px 10px}
 .e{grid-template-columns:44px minmax(0,1fr) 44px}.e button,.e input{height:50px}.e input::placeholder{font-size:16px}.cut{width:96px}}
 /* no movement: by the system setting, or by the button in the menu */
 @media(prefers-reduced-motion:reduce){:root:not(.moves) #climb g,:root:not(.moves) .cut{transition:none}:root:not(.moves) .tot i.on{animation-timing-function:steps(1)}:root:not(.moves) #fall{display:none}}

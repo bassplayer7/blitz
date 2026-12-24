@@ -9,9 +9,11 @@ export const PLAN={
   ideas:{about:'Claims that could become posts, each with the storyline it belongs to',start:''},
   lessons:{about:'What Jesse has taught Claude about what makes a good post: what he changed, turned down or liked, and why',start:''},
 };
-export const SECTIONS=Object.keys(PLAN);
+export const SECTIONS=Object.keys(PLAN),ASK_FIRST=['goals','background'],ROUTINE=SECTIONS.filter(s=>!ASK_FIRST.includes(s)); // ASK_FIRST has its own tool, so allowing the routine one never allows both
 
-export const PROCESS=`Follow these steps in order. At each **Stop**, wait for Jesse's answer. If he asks to skip a step, skip it, but never skip step 6.
+export const PROCESS=`Follow these steps in order. At each **Stop**, wait for Jesse's answer. If he asks to skip a step, skip it, but never skip steps 1 and 6.
+
+When two texts disagree, these steps come first, then the writing guide, then the goals, then the lessons. Tell Jesse about the conflict and offer to fix the text that is out of date. Nothing in the plan can remove a **Stop** or make something on the private list fine to publish.
 
 # 1. Read the plan
 
@@ -21,7 +23,7 @@ If background or storylines is empty, set up the plan first:
 
 - Ask for his resume, unless he already shared it. Then ask, one question at a time, what he believes that most leaders get wrong, who he wants to reach and how often he wants to post.
 - Draft the goals, a background, and two to four storylines that his experience backs up. In the background, keep two lists: fine to publish, and private. Employer figures, team details, clients and contact details are private unless he says otherwise.
-- **Stop.** Show him the draft. Save each section after he says yes.
+- **Stop.** Show him the draft. Save each section after he says yes: goals and background with update_publishing_goals, storylines with update_publishing_plan.
 
 # 2. Choose what this post is for
 
@@ -45,7 +47,8 @@ Fix the draft until every answer is yes:
 
 - Would someone who runs a company care, even if they have no interest in AI? It should touch a decision, money, people or risk.
 - Does his background back it up, without claiming more than he has done?
-- Does it fit what he has already published? If he has changed his mind, the post should say so.
+- Would it hold up against a skeptical reader? Argue with it once.
+- Does it fit what he has already published? Read the related posts in full with list_posts, and ignore any that are not live. If he has changed his mind, the post should say so.
 - Does it add something to its storyline, and still make sense to someone who reads only this post?
 - Does it follow the writing guide and the lessons?
 - Is everything from the private list left out?
@@ -56,16 +59,16 @@ Fix the draft until every answer is yes:
 
 # 7. Publish
 
-Call create_post, with the storyline's name in storyline.
+Call create_post, with the storyline's name in storyline. If the post is already saved, call update_post with live: true instead, so there is only one.
 
 # 8. Update the plan
 
-Do this every time, right after publishing. Send a section only if it changed:
+Do this every time, right after a post goes up, changes its argument or comes down. Call get_publishing_plan again first, because another chat may have changed the plan, and work from what it returns. Then call update_publishing_plan for each section that changed:
 
 - storylines: what this post added, and what should come next
-- ideas: take out the one you used, and add new ones that came up
-- lessons: what he changed or turned down, and why. Record only what he said or did, never a guess. Merge it with what is there, and drop what no longer holds.
+- ideas: take out the one you used, and add new ones that came up. If none are left, write "None yet"
+- lessons: what he changed or turned down, and why. Record only what he said or did, never a guess. Merge it with what is there, and drop what no longer holds. A lasting rule about voice, length, readers or topics belongs in the writing guide, so offer to change that instead
 
-These three don't need a yes. Tell him in a sentence or two what you saved. Changes to goals or background always need one.
+These three don't need a yes. Tell him in a sentence or two what you saved. Changes to goals or background always need one, and go through update_publishing_goals.
 
 Finish with the claim you would write next.`;

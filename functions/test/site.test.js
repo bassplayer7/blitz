@@ -8,7 +8,7 @@ const call=async(name,args)=>{const r=await c.callTool({name,arguments:args});le
 test('the key is required',async()=>{
   for(const a of[undefined,'Bearer wrong','Bearer ',DEV_KEY,`Basic ${DEV_KEY}`])for(const method of['POST','GET','DELETE']){const r=await fetch(base+'/mcp',{method,headers:{'Content-Type':'application/json',...(a&&{Authorization:a})},body:method==='POST'?'{}':undefined});assert.equal(r.status,401);assert.equal(r.headers.get('cache-control'),'no-store')}
   for(const k of[undefined,'','short'])assert.equal(allowed(`Bearer ${k}`,k),false)});
-test('exactly these tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','get_about','get_publishing_plan','get_writing_guide','list_posts','take_down_post','update_about','update_post','update_publishing_plan','update_writing_guide']));
+test('exactly these tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','get_about','get_publishing_plan','get_writing_guide','list_posts','take_down_post','update_about','update_post','update_publishing_goals','update_publishing_plan','update_writing_guide']));
 test('a post goes up, changes, comes down and comes back',async()=>{
   assert.match(await(await get('/')).text(),/first post is on its way/);
   const p=await call('create_post',{title:'Hello <there>',body:'My **first** post.'});assert.equal(p.err,false);assert.equal(p.v.url,'https://jessemaxwell.com/posts/hello-there');
@@ -58,7 +58,7 @@ test('the writing guide reaches Claude as a skill and as a tool, and changes to 
     const r=await call('update_writing_guide',{guide:'# Rules\n\n---\n\nAlways open with a café story.'});assert.equal(r.err,false);assert.match(r.v.previous,/What makes a post/);
     [a]=await load();assert.equal(a.verified,true);assert.match(a.body,/café story/);assert.doesNotMatch(a.body,/What makes a post/);assert.match((await call('get_writing_guide',{})).v.guide,/café story/);
     assert.equal((await call('update_writing_guide',{guide:' '})).err,true);assert.equal((await call('update_writing_guide',{guide:'x'.repeat(12001)})).err,true);
-    assert.equal((await m.listTools()).tools.length,10);
+    assert.equal((await m.listTools()).tools.length,11);
   }finally{await m.close()}});
 test('the about text can be changed, safely',async()=>{
   assert.match((await call('get_about',{})).v.about,/VP of Operations/);
@@ -83,12 +83,16 @@ test('the publishing plan grows one section at a time, and stays off the site',a
   const ask=async(name,args)=>{const r=await m.callTool({name,arguments:args});return{err:!!r.isError,v:r.isError?r.content[0].text:JSON.parse(r.content[0].text)}};
   try{
     let{v}=await ask('get_publishing_plan',{});assert.deepEqual(Object.keys(v.plan),['goals','background','storylines','ideas','lessons']);assert.match(v.plan.goals,/leaders/);assert.equal(v.plan.background,'');assert.deepEqual(v.recentPosts,[]);
-    assert.equal((await ask('update_publishing_plan',{section:'storylines',text:'SECRETPLAN one'})).v.previous,null);assert.equal((await ask('update_publishing_plan',{section:'storylines',text:'SECRETPLAN two'})).v.previous,'SECRETPLAN one');
-    assert.match((await ask('update_publishing_plan',{section:'goals',text:'SECRETPLAN goals'})).v.previous,/leaders/);
+    const old=v.versions,change=async(section,text,version,tool='update_publishing_plan')=>ask(tool,{section,text,version:version??(await ask('get_publishing_plan',{})).v.versions[section]});
+    assert.equal((await change('storylines','SECRETPLAN one')).v.previous,'');assert.equal((await change('storylines','SECRETPLAN two')).v.previous,'SECRETPLAN one');
+    const stale=await change('storylines','from an old copy',old.storylines);assert.equal(stale.err,true);assert.match(stale.v,/changed since you read it/);
+    assert.equal((await change('storylines','SECRETPLAN two',old.storylines)).err,false); // the same save again, as a retry does
+    assert.equal((await change('goals','x')).err,true);assert.equal((await change('ideas','x',undefined,'update_publishing_goals')).err,true);
+    assert.match((await change('goals','SECRETPLAN goals',undefined,'update_publishing_goals')).v.previous,/leaders/);
     await ask('create_post',{title:'First',body:'The claim.\n\nThe reasoning.',storyline:'SECRETPLAN thread'});
     ({v}=await ask('get_publishing_plan',{}));assert.equal(v.plan.storylines,'SECRETPLAN two');assert.equal(v.plan.ideas,'');assert.equal(v.recentPosts[0].storyline,'SECRETPLAN thread');assert.equal(v.recentPosts[0].opening,'The claim.');assert.equal('previous'in v,false);
     ({v}=await ask('get_publishing_plan',{previous:true}));assert.equal(v.previous.storylines,'SECRETPLAN one');assert.equal(v.previous.ideas,null);
-    for(const a of[{section:'nope',text:'x'},{section:'ideas',text:'  '},{section:'ideas',text:'x'.repeat(8001)}])assert.equal((await ask('update_publishing_plan',a)).err,true);
+    for(const[n,t]of[['nope','x'],['ideas','  '],['ideas','x'.repeat(8001)]])assert.equal((await change(n,t,old.ideas)).err,true);assert.equal((await ask('update_publishing_plan',{section:'ideas',text:'x'})).err,true);
     await ask('update_post',{id:'first',storyline:'SECRETPLAN moved'});assert.equal((await ask('list_posts',{})).v[0].storyline,'SECRETPLAN moved');
     for(const p of['/','/posts','/posts/first','/sitemap.xml']){const r=await fetch(b+p);assert.equal(r.status,200);assert.doesNotMatch(await r.text(),/SECRETPLAN/,p)}
   }finally{await m.close();s.close()}});
