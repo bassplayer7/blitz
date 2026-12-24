@@ -59,7 +59,7 @@ Fix the draft until every answer is yes:
 
 # 7. Publish
 
-Call create_post, with the storyline's name in storyline. If the post is already saved, call update_post with live: true instead, so there is only one.
+Call create_post, with the storyline's name in storyline. If the post is already saved, call update_post instead, with the approved title and body, the storyline and live: true, so there is only one post and it has the approved text.
 
 # 8. Update the plan
 
