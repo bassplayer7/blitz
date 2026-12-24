@@ -1,6 +1,6 @@
 ---
 name: update
-description: Change jessemaxwell.com - its design, scenery, animals, pages, apps, post format or dependencies - and see the change on this computer. Use when Jesse asks to add, fix, move, restyle or tone down anything on the site, or sends a screenshot of something that looks off. Not for writing a blog post or changing the writing guide or the about text, which all go through the site's MCP tools.
+description: Change jessemaxwell.com - its design, scenery, animals, pages, apps, post format or dependencies - and see the change on this computer. Use when Jesse asks to add, fix, move, restyle or tone down anything on the site, or sends a screenshot of something that looks off. Not for writing a blog post or changing the publishing plan, the writing guide or the about text, which all go through the site's MCP tools.
 ---
 
 # Change the site
@@ -20,6 +20,7 @@ description: Change jessemaxwell.com - its design, scenery, animals, pages, apps
 | How the home and post pages scroll | `site/assets/home.js`, `home.css` |
 | Words and layout of the post pages, search and sharing tags | `functions/lib/page.js` |
 | What a post can contain | `functions/lib/markup.js`, and the format text in `mcp.js` |
+| The steps Claude follows to publish | `functions/lib/publishing.js`. It is public, so nothing personal goes in it |
 | Score tracker, timer | `site/score/`, `site/lift.html`, `score.js`, `lift.js`, `saved.js` |
 | Google Cloud | `infra/main.tf`, only ever applied by merging |
 
