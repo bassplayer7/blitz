@@ -4,8 +4,8 @@ export const today=(now=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'
 export class NotFound extends Error{}
 const TONES=4;
 
-const build=(input,latest)=>{const now=new Date().toISOString();return{title:input.title,body:input.body,date:input.date||today(),live:input.live!==false,tone:latest?(latest.tone+1)%TONES:0,createdAt:now,updatedAt:now}};
-const patch=c=>({...Object.fromEntries(['title','body','date','live'].filter(k=>c[k]!==undefined).map(k=>[k,c[k]])),updatedAt:new Date().toISOString()});
+const build=(input,latest)=>{const now=new Date().toISOString();return{title:input.title,body:input.body,date:input.date||today(),live:input.live!==false,storyline:input.storyline||null,tone:latest?(latest.tone+1)%TONES:0,createdAt:now,updatedAt:now}};
+const patch=c=>({...Object.fromEntries(['title','body','date','live','storyline'].filter(k=>c[k]!==undefined).map(k=>[k,c[k]])),updatedAt:new Date().toISOString()});
 
 export function firestoreStore(db){
   const col=db.collection('posts'),settings=db.collection('settings'),out=d=>({id:d.id,...d.data()}),ordered=q=>q.orderBy('date','desc').orderBy('createdAt','desc');

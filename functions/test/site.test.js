@@ -8,7 +8,7 @@ const call=async(name,args)=>{const r=await c.callTool({name,arguments:args});le
 test('the key is required',async()=>{
   for(const a of[undefined,'Bearer wrong','Bearer ',DEV_KEY,`Basic ${DEV_KEY}`])for(const method of['POST','GET','DELETE']){const r=await fetch(base+'/mcp',{method,headers:{'Content-Type':'application/json',...(a&&{Authorization:a})},body:method==='POST'?'{}':undefined});assert.equal(r.status,401);assert.equal(r.headers.get('cache-control'),'no-store')}
   for(const k of[undefined,'','short'])assert.equal(allowed(`Bearer ${k}`,k),false)});
-test('exactly these tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','get_about','get_writing_guide','list_posts','take_down_post','update_about','update_post','update_writing_guide']));
+test('exactly these tools',async()=>assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),['create_post','get_about','get_publishing_plan','get_writing_guide','list_posts','take_down_post','update_about','update_post','update_publishing_plan','update_writing_guide']));
 test('a post goes up, changes, comes down and comes back',async()=>{
   assert.match(await(await get('/')).text(),/first post is on its way/);
   const p=await call('create_post',{title:'Hello <there>',body:'My **first** post.'});assert.equal(p.err,false);assert.equal(p.v.url,'https://jessemaxwell.com/posts/hello-there');
@@ -52,13 +52,13 @@ test('changes and refused sign-ins are logged, without the key or the text',asyn
 test('the writing guide reaches Claude as a skill and as a tool, and changes to it show in both',async()=>{
   const{SkillsClient}=await import('@modelcontextprotocol/client/ext/skills'),m=new Client({name:'new',version:'1'},{versionNegotiation:{mode:'auto'}});
   await m.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:`Bearer ${DEV_KEY}`}}}));
-  try{const sk=new SkillsClient(m),load=async()=>{const{skills:[e,...rest]}=await sk.list();assert.equal(rest.length,0);return[await sk.read(e),await sk.read(e,'references/formatting.md')]}; // read() checks size, digest and frontmatter
+  try{const sk=new SkillsClient(m),load=async()=>{const{skills}=await sk.list(),e=skills.find(x=>JSON.stringify(x).includes('skill://write-post/'));assert.equal(skills.length,2);return[await sk.read(e),await sk.read(e,'references/formatting.md')]}; // read() checks size, digest and frontmatter
     let[a,b]=await load();assert.equal(a.verified,true);assert.equal(a.frontmatter.name,'write-post');assert.match(a.body,/What makes a post/);assert.match(b.text,/::: tip/);
     assert.match((await call('get_writing_guide',{})).v.guide,/What makes a post/);
     const r=await call('update_writing_guide',{guide:'# Rules\n\n---\n\nAlways open with a café story.'});assert.equal(r.err,false);assert.match(r.v.previous,/What makes a post/);
     [a]=await load();assert.equal(a.verified,true);assert.match(a.body,/café story/);assert.doesNotMatch(a.body,/What makes a post/);assert.match((await call('get_writing_guide',{})).v.guide,/café story/);
     assert.equal((await call('update_writing_guide',{guide:' '})).err,true);assert.equal((await call('update_writing_guide',{guide:'x'.repeat(12001)})).err,true);
-    assert.equal((await m.listTools()).tools.length,8);
+    assert.equal((await m.listTools()).tools.length,10);
   }finally{await m.close()}});
 test('the about text can be changed, safely',async()=>{
   assert.match((await call('get_about',{})).v.about,/VP of Operations/);
@@ -72,3 +72,23 @@ test('no connection is held open, because that would keep the function billing',
   assert.match(await r.text(),/limit/i)});
 test('a database error never reaches Claude word for word',async()=>{const st=memoryStore();st.text=async()=>{throw new Error('projects/secret-detail')};const s=await start(0,{store:st}),v='2026-07-28',name='skill://write-post/SKILL.md';
   try{for(const method of['skills/list','skills/get','resources/read']){const r=await fetch(`http://127.0.0.1:${s.address().port}/mcp`,{method:'POST',headers:{Authorization:`Bearer ${DEV_KEY}`,'Content-Type':'application/json',Accept:'application/json, text/event-stream','MCP-Protocol-Version':v,'Mcp-Method':method,'Mcp-Name':name},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:{...(method!=='skills/list'&&{uri:name}),_meta:{'io.modelcontextprotocol/protocolVersion':v,'io.modelcontextprotocol/clientInfo':{name:'t',version:'1'},'io.modelcontextprotocol/clientCapabilities':{}}}})}),t=await r.text();assert.match(t,/could not be read/,method);assert.doesNotMatch(t,/secret-detail/)}}finally{s.close()}});
+test('the publishing steps reach Claude as a skill and as a tool',async()=>{
+  const{SkillsClient}=await import('@modelcontextprotocol/client/ext/skills'),m=new Client({name:'new',version:'1'},{versionNegotiation:{mode:'auto'}});
+  await m.connect(new StreamableHTTPClientTransport(new URL(base+'/mcp'),{requestInit:{headers:{Authorization:`Bearer ${DEV_KEY}`}}}));
+  try{const sk=new SkillsClient(m),{skills}=await sk.list(),r=await sk.read(skills.find(x=>JSON.stringify(x).includes('skill://publish-post/')));
+    assert.equal(r.verified,true);assert.equal(r.frontmatter.name,'publish-post');const{steps}=(await call('get_publishing_plan',{})).v;assert.ok(r.body.includes(steps));
+    const names=(await m.listTools()).tools.map(t=>t.name);for(const t of steps.match(/\b(?:get|create|update|list)_[a-z_]+/g))assert.ok(names.includes(t),t)}finally{await m.close()}});
+test('the publishing plan grows one section at a time, and stays off the site',async()=>{
+  const st=memoryStore(),s=await start(0,{store:st}),b=`http://127.0.0.1:${s.address().port}`,m=new Client({name:'t',version:'1'});await m.connect(new StreamableHTTPClientTransport(new URL(b+'/mcp'),{requestInit:{headers:{Authorization:`Bearer ${DEV_KEY}`}}}));
+  const ask=async(name,args)=>{const r=await m.callTool({name,arguments:args});return{err:!!r.isError,v:r.isError?r.content[0].text:JSON.parse(r.content[0].text)}};
+  try{
+    let{v}=await ask('get_publishing_plan',{});assert.deepEqual(Object.keys(v.plan),['goals','background','storylines','ideas','lessons']);assert.match(v.plan.goals,/leaders/);assert.equal(v.plan.background,'');assert.deepEqual(v.recentPosts,[]);
+    assert.equal((await ask('update_publishing_plan',{section:'storylines',text:'SECRETPLAN one'})).v.previous,null);assert.equal((await ask('update_publishing_plan',{section:'storylines',text:'SECRETPLAN two'})).v.previous,'SECRETPLAN one');
+    assert.match((await ask('update_publishing_plan',{section:'goals',text:'SECRETPLAN goals'})).v.previous,/leaders/);
+    await ask('create_post',{title:'First',body:'The claim.\n\nThe reasoning.',storyline:'SECRETPLAN thread'});
+    ({v}=await ask('get_publishing_plan',{}));assert.equal(v.plan.storylines,'SECRETPLAN two');assert.equal(v.plan.ideas,'');assert.equal(v.recentPosts[0].storyline,'SECRETPLAN thread');assert.equal(v.recentPosts[0].opening,'The claim.');assert.equal('previous'in v,false);
+    ({v}=await ask('get_publishing_plan',{previous:true}));assert.equal(v.previous.storylines,'SECRETPLAN one');assert.equal(v.previous.ideas,null);
+    for(const a of[{section:'nope',text:'x'},{section:'ideas',text:'  '},{section:'ideas',text:'x'.repeat(8001)}])assert.equal((await ask('update_publishing_plan',a)).err,true);
+    await ask('update_post',{id:'first',storyline:'SECRETPLAN moved'});assert.equal((await ask('list_posts',{})).v[0].storyline,'SECRETPLAN moved');
+    for(const p of['/','/posts','/posts/first','/sitemap.xml']){const r=await fetch(b+p);assert.equal(r.status,200);assert.doesNotMatch(await r.text(),/SECRETPLAN/,p)}
+  }finally{await m.close();s.close()}});
